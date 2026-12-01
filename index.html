@@ -1837,6 +1837,11 @@
            score board uses, widened and unboxed so four sit in a row. */
         .stat-head { font-size: var(--fs-1); letter-spacing: var(--ls-ui); color: var(--c-ink-4);
             text-transform: uppercase; margin: 18px 0 8px; text-align: left; }
+        /* The answer, on the panel you come back to. Sized like the modal's
+           line so the two screens say it the same way; the word itself is
+           the only part that carries the mode colour. */
+        #sprint-panel-answer { font-size: var(--fs-5); color: var(--c-ink-3); margin-bottom: var(--s-6); text-align: center; }
+        #sprint-panel-answer b { color: var(--c-sprint); letter-spacing: var(--ls-ui); }
         .sprint-stat-row { display: flex; justify-content: space-between; gap: var(--s-2); margin-bottom: 4px; }
         .sprint-stat-row .stat-pill { flex: 1 1 0; min-width: 0; background: none; border: none; padding: 0; }
         .sprint-stat-row .stat-pill b { font-size: var(--fs-6); line-height: 1.1; color: var(--c-ink); }
@@ -2395,6 +2400,12 @@
          emptiest in the game. Same content, below the standings rather than
          over them, so the board stays what the button promised. -->
     <div id="sprint-done-panel" style="display:none;">
+        <!-- The word, on a miss. The modal says it at the moment the last
+             guess goes in, but this panel is the screen you come BACK to -
+             and on a silent return it is the only screen there is, because
+             no modal opens. Without it, missing the Sprint and closing the
+             tab meant never finding out what the word was. -->
+        <div id="sprint-panel-answer" style="display:none;"></div>
         <div class="stat-head">STATISTICS</div>
         <div id="sprint-panel-stats" class="sprint-stat-row"></div>
         <div id="sprint-panel-dist-wrap" style="display:none;">
@@ -7561,6 +7572,16 @@
         // arriving on a day already played wants the second without the first.
         function showSprintDonePanel(attempt) {
             const used = (attempt.guesses || []).length;
+            // Only on a miss. Telling someone who solved it what the word
+            // was is telling them what they typed.
+            const answerEl = document.getElementById("sprint-panel-answer");
+            const word = String(attempt.answer || "").toUpperCase();
+            if (!attempt.solved && word) {
+                answerEl.innerHTML = "The word was <b>" + escapeHtml(word) + "</b>";
+                answerEl.style.display = "block";
+            } else {
+                answerEl.style.display = "none";
+            }
             renderSprintStats(attempt.solved ? used : 0, "sprint-panel");
             document.getElementById("sprint-done-panel").style.display = "block";
         }
@@ -7571,9 +7592,26 @@
             document.getElementById("sprint-end-title").innerText =
                 solved ? ("Solved in " + used) : "Not today";
 
+            /*
+             * Two ways in, and the word arrives by a different route on each.
+             * Finishing the last guess passes it in from the submit result;
+             * coming back to a day already spent has it on the attempt
+             * itself, because publicSprintState releases it once the attempt
+             * is over. Only the first was ever read, so returning to a Sprint
+             * you had missed said "The word was \u2014" - an em dash, with the
+             * answer sitting in memory unread.
+             *
+             * Writing it back onto the attempt is what lets the panel
+             * underneath show it too: the live path has nothing on the
+             * attempt to read, since the word is deliberately not sent while
+             * the attempt is still live.
+             */
+            const word = String(answer || attempt.answer || "").toUpperCase();
+            if (word) attempt.answer = word;
+
             const line = solved
                 ? (attempt.score || 0).toLocaleString() + " pts &middot; " + formatSprintTime(attempt.elapsedMs)
-                : "The word was " + escapeHtml(String(answer || "").toUpperCase() || "\u2014");
+                : "The word was " + escapeHtml(word || "\u2014");
             document.getElementById("sprint-end-desc").innerHTML =
                 '<span style="color:var(--c-sprint); font-size: var(--fs-5);">' + line + "</span>";
 

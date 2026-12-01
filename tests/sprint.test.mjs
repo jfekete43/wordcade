@@ -1122,7 +1122,12 @@ const boardSrc = html.slice(html.indexOf('async function loadSprintBoard()'),
                           JS.indexOf('        function showSprintEndModal('));
   ck(/renderSprintStats\([^)]*"sprint-panel"\)/.test(raiser),
      'and the one place that raises it draws into it first', raiser.slice(0, 200));
-  ck(raiser.indexOf('renderSprintStats') < raiser.indexOf('= "block"'),
+  // Named, not just `= "block"`: the panel now raises an element of its own
+  // inside itself - the answer line on a miss - and a bare match for the
+  // first "block" in the body found that instead, which is a different
+  // element answering a question about the panel.
+  ck(raiser.indexOf('renderSprintStats')
+     < raiser.indexOf('sprint-done-panel").style.display = "block"'),
      'in that order, so it is never briefly on screen holding the last result');
 
   // Its share button returns early without an attempt, so the panel standing
@@ -1641,6 +1646,114 @@ const boardSrc = html.slice(html.indexOf('async function loadSprintBoard()'),
      'and the archive still tests the same way, so the two screens agree', archive.slice(0, 80));
   ck(!/\(r\.elapsedMs \?/.test(html),
      'no copy of this cell tests the clock for truthiness any more', '');
+}
+
+// ---- the answer, on a miss -------------------------------------------------
+/*
+ * "If someone gets the Sprint wrong, do they see the answer?"
+ *
+ * At the moment of the miss, yes: the submit result carries it and the modal
+ * prints it. Coming BACK to a day already missed was the gap. The attempt
+ * fetched on open carries the word too - publicSprintState releases it once
+ * the attempt is finished, for exactly this - but the modal only ever read
+ * the argument, so a return visit said "The word was —" with the answer
+ * sitting unread in memory. And the panel under the board, which is the only
+ * screen at all on a silent return, never showed it in any case.
+ */
+{
+  const run = (fnName, attempt, answerArg) => {
+    const els = {};
+    const el = (id) => (els[id] = els[id] || { id, innerText: '', innerHTML: '', style: {} });
+    for (const id of ['sprint-panel-answer', 'sprint-done-panel', 'sprint-end-title',
+                      'sprint-end-desc', 'sprint-end-modal', 'btn-sprint-share']) el(id);
+    const body = new Function('document', 'escapeHtml', 'renderSprintStats', 'formatSprintTime',
+      'showSprintDonePanel', 'ATTEMPT', 'ANSWER', `
+      ${(html.match(/        function showSprintDonePanel\(attempt\) \{\n[\s\S]*?\n        \}/) || [''])[0]}
+      ${(html.match(/        function showSprintEndModal\(attempt, resumed, answer\) \{\n[\s\S]*?\n        \}/) || [''])[0]}
+      ${fnName}(ATTEMPT, false, ANSWER);
+    `);
+    body({ getElementById: (id) => els[id] || null },
+         (x) => String(x), () => {}, () => '0.0s',
+         // showSprintDonePanel is lifted for real when the modal is the one
+         // under test, so the two stay wired the way the page wires them.
+         undefined, attempt, answerArg);
+    return { els, attempt };
+  };
+
+  const missed = () => ({ solved: false, guesses: ['AAAAA', 'BBBBB', 'CCCCC', 'DDDDD', 'EEEEE'], score: 0 });
+  const solvedAttempt = () => ({ solved: true, guesses: ['AAAAA', 'CLAIM'], score: 500, elapsedMs: 9000 });
+
+  // 1. the live miss: the word comes in as the argument
+  {
+    const r = run('showSprintEndModal', missed(), 'claim');
+    ck(/The word was/.test(r.els['sprint-end-desc'].innerHTML), 'a live miss is told the word',
+       r.els['sprint-end-desc'].innerHTML);
+    ck(/CLAIM/.test(r.els['sprint-end-desc'].innerHTML), '...in capitals, whatever case it arrived in',
+       r.els['sprint-end-desc'].innerHTML);
+    ck(!/—/.test(r.els['sprint-end-desc'].innerHTML), '...and not an em dash');
+  }
+
+  // 2. the return visit: no argument, the word is on the attempt
+  {
+    const a = missed(); a.answer = 'CLAIM';
+    const r = run('showSprintEndModal', a, undefined);
+    ck(/CLAIM/.test(r.els['sprint-end-desc'].innerHTML),
+       'coming back to a missed day is told the word too', r.els['sprint-end-desc'].innerHTML);
+    ck(!/—/.test(r.els['sprint-end-desc'].innerHTML),
+       '...which is the em dash that used to show here instead');
+  }
+
+  // 3. the em dash survives for the case it was written for
+  {
+    const r = run('showSprintEndModal', missed(), undefined);
+    ck(/—/.test(r.els['sprint-end-desc'].innerHTML),
+       'with the word genuinely absent it still falls back rather than saying "The word was "',
+       r.els['sprint-end-desc'].innerHTML);
+  }
+
+  // 4. the live path writes it onto the attempt, which is what lets the
+  //    panel underneath show it: nothing else puts it there, because the
+  //    word is deliberately not sent while the attempt is live.
+  {
+    const a = missed();
+    run('showSprintEndModal', a, 'claim');
+    eq('finishing records the word on the attempt', a.answer, 'CLAIM');
+  }
+
+  // 5. the panel itself
+  {
+    const a = missed(); a.answer = 'CLAIM';
+    const r = run('showSprintDonePanel', a, undefined);
+    ck(/CLAIM/.test(r.els['sprint-panel-answer'].innerHTML), 'the panel shows the word on a miss',
+       r.els['sprint-panel-answer'].innerHTML);
+    eq('and raises the line to show it', r.els['sprint-panel-answer'].style.display, 'block');
+    // The panel is the ONLY screen on a silent return, so this is the whole
+    // of what a returning player who missed ever sees.
+    eq('and the panel with it', r.els['sprint-done-panel'].style.display, 'block');
+  }
+
+  // 6. a solve is not told what it typed
+  {
+    const a = solvedAttempt(); a.answer = 'CLAIM';
+    const r = run('showSprintDonePanel', a, undefined);
+    eq('a solved day hides the line', r.els['sprint-panel-answer'].style.display, 'none');
+  }
+
+  // 7. and a miss with no word hides it rather than printing a half sentence
+  {
+    const r = run('showSprintDonePanel', missed(), undefined);
+    eq('so does a miss with no word to show', r.els['sprint-panel-answer'].style.display, 'none');
+  }
+
+  // 8. the server half: the word may only come out once the attempt is over.
+  //    Pinned here as well as in publicSprintState's own checks because this
+  //    feature is the reason it is allowed out at all.
+  {
+    const fn = (fs.readFileSync(REPO('functions/index.js'), 'utf8')
+      .match(/function publicSprintState\(attempt, answer\) \{\n[\s\S]*?\n\}/) || [''])[0];
+    ck(/attempt\.status === "finished" && answer/.test(fn),
+       'the server releases the word only once the attempt is finished', fn.slice(-160));
+  }
 }
 
 for (const [ok, name, detail] of t) console.log(ok ? 'PASS ' : 'FAIL ', name, ok ? '' : ' -> ' + detail);
