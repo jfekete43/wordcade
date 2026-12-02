@@ -586,6 +586,55 @@ the Discord digests take, and releases it only if the post fails. That matters
 more here than it does on Discord — a duplicate there is embarrassing, and a
 duplicate here is embarrassing and billed.
 
+## The word list
+
+`words.js` is the source of the dictionary and the only file to edit by hand.
+It holds two lists between backticks:
+
+- **`rawAnswers`** — the words that can BE the puzzle, in Sprint, Marathon,
+  Stakes, Clash and the Trifecta alike.
+- **`rawGuesses`** — everything else a player is allowed to type.
+
+A word in `rawGuesses` is accepted as a guess but is never the answer, which is
+how a word stays playable without ever being what someone has to find. Moving a
+word between the two lists is the whole mechanism; **deleting** it from
+`rawAnswers` without adding it to `rawGuesses` makes it untypeable, because the
+client builds its accepted set as answers + guesses.
+
+Two generated files have to be rebuilt after any change, in this order:
+
+```
+node tools/build-words-json.mjs
+```
+
+```
+node tools/build-word-difficulty.mjs
+```
+
+The first copies both lists to `functions/words.json`, which is what the Cloud
+Functions validate guesses and pick words from. The second rewrites
+`functions/word-difficulty.json`, the 0-to-1 score the Sprint and Marathon
+draws rank by — and it has to run second, because difficulty is partly a count
+of near neighbours *within the answer list*, so removing a word changes the
+scores of the words around it.
+
+Then deploy, or the server keeps the old list:
+
+```
+firebase deploy --only functions
+```
+
+The client half needs no deploy — `words.js` ships with the page.
+
+`tests/word-lists.test.mjs` fails if the three files disagree, if a word ends up
+in both lists, or if a word that left `rawAnswers` did not land in
+`rawGuesses`. Run it before deploying.
+
+A word already drawn stays drawn: `sprintPuzzles/{date}` and
+`marathonPuzzles/{week}` are written once, when first asked for. Today's Sprint
+and the current week's Marathon are therefore unaffected by a list change — the
+next ones are drawn from the new list.
+
 ## Arcade Handle screening
 
 A handle is the last free text a stranger can put in front of you, and the most

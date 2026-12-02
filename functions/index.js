@@ -20,11 +20,17 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { createHash, createHmac, randomBytes } = require("crypto");
 
-// A copy of words.js's word lists, generated once via a small script (see
-// the repo's DEPLOY.md) rather than parsed from words.js at runtime — keep
-// the two in sync if the dictionary ever changes. Used only by the Daily
-// Daily Puzzle functions below, to validate guesses and pick target words
+// A copy of words.js's word lists, rather than parsed from words.js at
+// runtime: that file is a browser script that assigns to `window`, and
+// parsing 90KB of it on every cold start buys nothing. Used only by the Daily
+// Puzzle functions below, to validate guesses and pick target words
 // server-side without ever sending the answer to the client.
+//
+// Regenerate with `node tools/build-words-json.mjs` after ANY change to
+// words.js. This used to say "generated once via a small script (see the
+// repo's DEPLOY.md)" - there was no such script and DEPLOY.md never mentioned
+// it, so two files of 12,972 words were kept in step by memory alone.
+// tests/word-lists.test.mjs fails if they drift.
 const { targetWords: DAILY_TARGET_WORDS, validGuesses: DAILY_VALID_GUESSES } = require("./words.json");
 const DAILY_ALL_VALID_WORDS = new Set([...DAILY_TARGET_WORDS, ...DAILY_VALID_GUESSES]);
 const DAILY_TARGET_SET = new Set(DAILY_TARGET_WORDS.map((w) => w.toUpperCase()));
