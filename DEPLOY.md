@@ -586,6 +586,42 @@ the Discord digests take, and releases it only if the post fails. That matters
 more here than it does on Discord — a duplicate there is embarrassing, and a
 duplicate here is embarrassing and billed.
 
+## A Stakes board to post
+
+Two halves, because they need opposite things: reading the board needs
+credentials and no browser, drawing it needs a browser and no credentials.
+Read it where the keys are, draw it where Chromium is.
+
+```
+node tools/stakes-top.mjs > board.json
+```
+
+That prints the Hall of Fame's own query &mdash; `bestRunScore` descending off
+`/users`, the same one the game runs &mdash; as JSON. `--board=week` gives This
+Week's Best instead, and `--top=N` changes the depth.
+
+```
+node tools/build-stakes-card.mjs --data=board.json
+```
+
+1200x675 at 2x, which is the 16:9 X shows in a timeline without cropping it.
+`--top=5` for a shorter board, `--out=` to put it somewhere else, `--title=`
+to override the heading, `--as-of=none` to drop the date in the footer.
+
+It refuses rather than drawing a board that would be wrong: rows out of
+order, a row missing a name or a score, a name too long for its row, or a
+layout that has outgrown 675px. It also has no sample data and no default for
+`--data`, because a picture of a leaderboard is read as a record of one and a
+placeholder that escaped into a post would be a fabricated claim about real
+players. If you have the board on screen rather than in a terminal, hand it a
+file of your own:
+
+```
+[{"name":"SOMEONE","score":3850,"when":"12/2/2026"}]
+```
+
+`tests/stakes-card.test.mjs` runs each of those refusals for real.
+
 ## The word list
 
 `words.js` is the source of the dictionary and the only file to edit by hand.
