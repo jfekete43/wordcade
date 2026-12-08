@@ -586,6 +586,47 @@ the Discord digests take, and releases it only if the post fails. That matters
 more here than it does on Discord — a duplicate there is embarrassing, and a
 duplicate here is embarrassing and billed.
 
+## Essential Contacts (who Google emails about this project)
+
+Google asked for these to be reviewed. Nothing breaks if they are not set, but
+there is one real gap, so it is worth the two minutes.
+
+With no Essential Contacts configured, Google falls back to IAM roles, and the
+fallback differs by category:
+
+| Category | Falls back to |
+| --- | --- |
+| Technical, Product updates, Suspension | Project Owners |
+| Security | **Organization** Administrators |
+| Billing, Legal | Billing Account Administrators |
+
+Technical already reaches the project owner, so most of it is covered. Security
+is the gap: a Firebase project under a personal Google account has no Cloud
+Organization, so that fallback has nobody to find, and security advisories are
+the last category to let go quietly.
+
+See what is set now:
+
+```
+gcloud essential-contacts list --project=PROJECT_ID
+```
+
+Add yourself for everything:
+
+```
+gcloud essential-contacts create --email=YOUR_EMAIL --notification-categories=all --project=PROJECT_ID
+```
+
+The same thing lives in the console under Essential Contacts, if that is
+easier than Cloud Shell. Reach it by typing the console address rather than
+following a link in the email: a message telling you to go and change account
+settings is the exact shape phishing takes, even when it is genuine, and
+navigating there yourself means never having to judge which it is.
+
+The "use a group alias rather than a personal address" advice in Google's
+email is aimed at companies with staff turnover. For one person, your own
+address is the right answer.
+
 ## A Stakes board to post
 
 Two halves, because they need opposite things: reading the board needs
