@@ -89,6 +89,34 @@ jobs:
           git commit -m "Publish Gauntlet archive through $(date -u -d 'yesterday' +%Y-%m-%d)"
           git push
 
+      # The word library page: every answer word and what it cost the people
+      # who met it, rebuilt from wordStats/aggregate. Committed to the repo
+      # rather than fetched by the browser - the aggregate changes once a day,
+      # so a Firestore read per visitor would be billed for nothing, and a
+      # crawler has to see the table in the markup for it to be worth having.
+      #
+      # Runs after the aggregator's own 01:30 ET schedule either way, so the
+      # numbers it publishes are last night's count.
+      - name: Build the word library page
+        if: always()
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: node tools/build-word-stats-page.mjs
+
+      - name: Commit the word library page if it changed
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add word-stats.html sitemap.xml
+          if git diff --cached --quiet; then
+            echo "word library already up to date"
+            exit 0
+          fi
+          git pull --rebase --autostash
+          git commit -m "Update the word library for $(date -u +%Y-%m-%d)"
+          git push
+
       # Yesterday's Standard board, snapshotted into dailyBoards/{date} so the
       # home screen can step back through history at one read per day. Writes
       # nothing to the repo, so it sits after the commit step. Runs even if the

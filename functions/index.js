@@ -1930,6 +1930,12 @@ const WORD_STATS_BATCH = 2000;
 // What a finished run contributes to the word library: one entry per word
 // actually played, with how many guesses it took and whether it fell.
 //
+// The aggregate per word is { p, g, f, d }: plays, the SUM of guesses across
+// them, misses, and d[i] = how many solved it in i+1. p === sum(d) + f once
+// the backfill has run. g is kept rather than derived from d because
+// effectiveDifficulty wants the mean and a miss contributes five guesses to
+// it while contributing nothing to d.
+//
 // Written on the server for Sprint, the Trifecta and Marathon, which is
 // better evidence than Stakes' client-written log can ever be: the client
 // cannot inflate a word's difficulty by claiming five guesses on a word it
@@ -1963,10 +1969,21 @@ function foldRunWordLog(run, words) {
     if (seen.has(w)) { rejected++; continue; }
     seen.add(w);
 
-    const cur = words[w] || { p: 0, g: 0, f: 0 };
+    const cur = words[w] || { p: 0, g: 0, f: 0, d: [0, 0, 0, 0, 0] };
+    // Words first counted before `d` existed have p/g/f and no distribution.
+    // Given one here so the fold never has to care, but note that their p is
+    // already larger than anything d can account for - only the backfill
+    // (tools/backfill-word-stats.mjs) makes p === sum(d) + f true again, by
+    // rebuilding every word from the runs that produced it.
+    if (!Array.isArray(cur.d) || cur.d.length !== 5) cur.d = [0, 0, 0, 0, 0];
     cur.p += 1;
     cur.g += g;
+    // A miss and a five-guess solve both cost five guesses and mean opposite
+    // things, so the distribution counts SOLVES only and the misses stay in
+    // f. Keeping them apart is the whole reason the sum was not enough: 2+4
+    // and 3+3 are the same six, and a board that fell is not a six at all.
     if (entry.s === false) cur.f += 1;
+    else cur.d[g - 1] += 1;
     words[w] = cur;
     counted++;
   }
