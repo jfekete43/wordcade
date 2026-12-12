@@ -34,7 +34,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function wordRow(word, s) {
   const plays = Number(s && s.p) || 0;
   const fails = Number(s && s.f) || 0;
-  const dist = Array.isArray(s && s.d) ? s.d.map((n) => Number(n) || 0) : [0, 0, 0, 0, 0];
+  const hasDist = Array.isArray(s && s.d);
+  const dist = hasDist ? s.d.map((n) => Number(n) || 0) : [0, 0, 0, 0, 0];
   const solved = dist.reduce((a, b) => a + b, 0);
   return {
     word,
@@ -42,6 +43,17 @@ export function wordRow(word, s) {
     dist,
     fails,
     solved,
+    /*
+     * Played, but counted before the distribution existed: p and f and no d
+     * at all. Not corruption - it is every word in the aggregate until the
+     * backfill has run once - and telling the two apart matters, because one
+     * is a migration waiting to happen and the other is a reason to stop.
+     *
+     * Learned the hard way: the first version treated them the same, so the
+     * nightly job failed with "1,179 words do not add up" on a perfectly
+     * healthy aggregate that simply had not been rebuilt yet.
+     */
+    legacy: plays > 0 && !hasDist,
     // The mean over every play, misses included: a board that took all five
     // and still fell cost five guesses, and hiding that would make the
     // hardest words look easier than the merely awkward ones.
@@ -58,8 +70,17 @@ export function wordRow(word, s) {
  * but its rows would quietly not add up and nobody would know which.
  */
 export function checkRows(rows) {
-  return rows.filter((r) => r.plays && r.solved + r.fails !== r.plays)
+  // Only rows that CLAIM a distribution. A legacy row has none to disagree
+  // with; it is reported separately, and by a path that does not fail a
+  // nightly job over a migration nobody has run yet.
+  return rows.filter((r) => r.plays && !r.legacy && r.solved + r.fails !== r.plays)
     .map((r) => `${r.word}: ${r.solved} solved + ${r.fails} missed != ${r.plays} plays`);
+}
+
+// Words counted before the distribution existed. Non-empty means the
+// aggregate needs tools/backfill-word-stats.mjs run against it once.
+export function legacyRows(rows) {
+  return rows.filter((r) => r.legacy).map((r) => r.word);
 }
 
 /*

@@ -108,6 +108,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The page is not written at all until the backfill has run, and
+          # `git add` on a path that does not exist is a fatal error, not a
+          # no-op - which is how this step died with exit 128 the first night.
+          if [ ! -f word-stats.html ]; then
+            echo "no word library page yet - nothing to commit"
+            exit 0
+          fi
           git add word-stats.html sitemap.xml
           if git diff --cached --quiet; then
             echo "word library already up to date"

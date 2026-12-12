@@ -23,7 +23,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { wordRow, checkRows, borrowFurniture, renderWordStatsPage } from "./word-stats-render.mjs";
+import { wordRow, checkRows, legacyRows, borrowFurniture, renderWordStatsPage } from "./word-stats-render.mjs";
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -64,6 +64,28 @@ const rows = WORDS.map((w) => wordRow(w, stats[w]));
  * would just be quietly wrong, on the one page whose entire value is that
  * the numbers are real.
  */
+/*
+ * Not yet migrated is not broken.
+ *
+ * Until the backfill has run once, every word in the aggregate has plays and
+ * no distribution, and publishing that would be a table of zeroes claiming
+ * nobody has ever solved anything. So it publishes nothing and says why -
+ * and exits 0, because a scheduled job that fails every night over a
+ * one-time migration teaches everyone to ignore the alert.
+ *
+ * ::warning:: so it is visible in the run summary rather than buried in a
+ * log nobody opens; GitHub only reads that on its own runner.
+ */
+const legacy = legacyRows(rows);
+if (legacy.length) {
+  const msg = `${legacy.length} word(s) were counted before the per-guess distribution existed, `
+    + "so the table would be wrong. Run: node tools/backfill-word-stats.mjs";
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Word library not rebuilt::${msg}`);
+  console.error(msg);
+  console.error("Nothing written. This is the expected state until the backfill has run once.");
+  process.exit(0);
+}
+
 const broken = checkRows(rows);
 if (broken.length) {
   console.error(`REFUSING TO WRITE - ${broken.length} word(s) do not add up:`);

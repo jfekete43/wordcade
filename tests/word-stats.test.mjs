@@ -272,6 +272,86 @@ const R = await import('../tools/word-stats-render.mjs');
   ck(/git add word-stats\.html sitemap\.xml/.test(wf), 'and commits both');
 }
 
+// ---- 9. not yet migrated is not broken ------------------------------------
+/*
+ * The nightly job failed its first night with "1,179 words do not add up" on
+ * a perfectly healthy aggregate: every word in it had been counted before
+ * the distribution existed, so every word had plays and no breakdown, and
+ * the guard that refuses to publish a wrong table could not tell a migration
+ * from corruption. Then the commit step died on `git add` of a file the
+ * build had quite correctly declined to write.
+ *
+ * Four states, and only one of them is an error.
+ */
+{
+  const legacyWord = R.wordRow('CLAIM', { p: 40, g: 130, f: 5 });
+  ck(legacyWord.legacy, 'a word with plays and no distribution is legacy');
+  eq('and is not reported as failing to add up', R.checkRows([legacyWord]), []);
+  eq('it is reported as needing the backfill', R.legacyRows([legacyWord]), ['CLAIM']);
+
+  // An empty d IS a distribution: nobody has solved it, which is a claim.
+  const zeroed = R.wordRow('CLAIM', { p: 5, g: 25, f: 5, d: [0, 0, 0, 0, 0] });
+  ck(!zeroed.legacy, 'an empty-but-present distribution is not legacy');
+  eq('...and five plays that all fell add up fine', R.checkRows([zeroed]), []);
+
+  const corrupt = R.wordRow('CLAIM', { p: 40, g: 130, f: 5, d: [0, 1, 1, 1, 1] });
+  ck(!corrupt.legacy, 'a word that HAS a distribution is never legacy');
+  ck(R.checkRows([corrupt]).length === 1, '...so a wrong one is still caught');
+  eq('and it is not mistaken for a migration', R.legacyRows([corrupt]), []);
+
+  const fresh = R.wordRow('ABACK', undefined);
+  ck(!fresh.legacy, 'a word nobody has played is not legacy either');
+}
+
+// ---- 10. and the build does the right thing with each ----------------------
+{
+  // spawnSync, not execFileSync: the legacy path exits 0 and says why on
+  // stderr, and execFileSync returns only stdout when a command succeeds -
+  // so the check that it names the fix passed on an empty string.
+  const { spawnSync } = await import('child_process');
+  const os = await import('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-'));
+  const build = (words, env = {}) => {
+    const data = path.join(dir, 'd.json');
+    fs.writeFileSync(data, JSON.stringify({ words }));
+    const out = path.join(dir, 'p.html');
+    if (fs.existsSync(out)) fs.unlinkSync(out);
+    const r = spawnSync('node', [REPO('tools/build-word-stats-page.mjs'), `--data=${data}`, `--out=${out}`],
+      { encoding: 'utf8', env: { ...process.env, ...env } });
+    return { code: r.status, err: String(r.stderr || ''), log: String(r.stdout || ''), wrote: fs.existsSync(out) };
+  };
+
+  const legacy = build({ CLAIM: { p: 40, g: 130, f: 5 } });
+  eq('a pre-backfill aggregate does not fail the job', legacy.code, 0);
+  ck(!legacy.wrote, '...and publishes nothing rather than a table of zeroes');
+  ck(/backfill-word-stats/.test(legacy.err), '...and names the command that fixes it', legacy.err.slice(0, 90));
+
+  const annotated = build({ CLAIM: { p: 40, g: 130, f: 5 } }, { GITHUB_ACTIONS: 'true' });
+  ck(/::warning title=/.test(annotated.log),
+     'on a runner it raises a warning, so a quiet skip is still visible', annotated.log.slice(0, 80));
+
+  const corrupt = build({ CLAIM: { p: 40, g: 130, f: 5, d: [0, 1, 1, 1, 1] } });
+  ck(corrupt.code !== 0, 'genuinely wrong numbers still fail the build', String(corrupt.code));
+  ck(!corrupt.wrote, '...and still publish nothing');
+  ck(/REFUSING TO WRITE/.test(corrupt.err), '...and say so', corrupt.err.slice(0, 60));
+
+  const good = build({ CLAIM: { p: 10, g: 34, f: 2, d: [0, 1, 4, 2, 1] } });
+  eq('a rebuilt aggregate publishes', good.code, 0);
+  ck(good.wrote, '...and writes the page');
+
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// ---- 11. the commit step survives there being no page ----------------------
+{
+  const wf = fs.readFileSync(REPO('.github/workflows/gauntlet-archive.yml'), 'utf8');
+  const step = wf.slice(wf.indexOf('Commit the word library page'));
+  ck(/if \[ ! -f word-stats\.html \]/.test(step),
+     'the commit step checks the page exists before adding it', step.slice(0, 200));
+  ck(step.indexOf('! -f word-stats.html') < step.indexOf('git add word-stats.html'),
+     '...before the git add that otherwise exits 128, not after');
+}
+
 for (const [ok, name, detail] of t) console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : '— ' + detail);
 const bad = t.filter((x) => !x[0]).length;
 console.log(bad ? `\n${bad} of ${t.length} FAILED` : `\nAll ${t.length} passed`);
