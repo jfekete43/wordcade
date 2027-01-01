@@ -566,7 +566,7 @@ ck(!/callStartSprint/.test(landing), 'nor does the landing view itself');
   ck(/^\s*\/\/[\s\S]*?if \(!SHOW_TRIFECTA_CARD\) return;/m.test(card)
      || /if \(!SHOW_TRIFECTA_CARD\) return;/.test(card),
      'and the card itself refuses to be painted', card.slice(0, 260));
-  ck(/<div id="gauntlet-card" style="display:none;">/.test(html),
+  ck(/<div id="gauntlet-card" style="display:none;" hidden aria-hidden="true">/.test(html),
      'and it ships hidden, so it is never up before the script runs');
 }
 
@@ -1737,6 +1737,15 @@ const boardSrc = html.slice(html.indexOf('async function loadSprintBoard()'),
     const a = solvedAttempt(); a.answer = 'CLAIM';
     const r = run('showSprintDonePanel', a, undefined);
     eq('a solved day hides the line', r.els['sprint-panel-answer'].style.display, 'none');
+  }
+
+  // The new result card presents the score, time, and guesses without changing them.
+  {
+    const r = run('showSprintEndModal', solvedAttempt(), undefined);
+    const result = r.els['sprint-end-desc'].innerHTML;
+    ck(result.includes('sprint-result-metrics') && result.includes('<b>500</b><small>Points</small>'), 'the winning card displays the actual score', result);
+    ck(result.includes('<b>0.0s</b><small>Time</small>'), 'the winning card uses the existing formatted time', result);
+    ck(result.includes('<b>2/5</b><small>Guesses</small>'), 'the winning card displays the number of guesses used', result);
   }
 
   // 7. and a miss with no word hides it rather than printing a half sentence

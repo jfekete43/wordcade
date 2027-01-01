@@ -91,8 +91,9 @@ const active = () => TABS.filter((tab) => els['tab-prof-' + tab].classes.has('ac
 
 for (const tab of TABS) {
   setProfileTab(tab);
-  ck(JSON.stringify(shown()) === JSON.stringify([tab]), `${tab}: exactly one panel is visible`, shown().join(','));
-  ck(JSON.stringify(active()) === JSON.stringify([tab]), `${tab}: exactly one tab is marked active`, active().join(','));
+  const expected = tab === "gauntlet" ? "sprint" : tab;
+  ck(JSON.stringify(shown()) === JSON.stringify([expected]), `${tab}: exactly one panel is visible`, shown().join(','));
+  ck(JSON.stringify(active()) === JSON.stringify([expected]), `${tab}: exactly one tab is marked active`, active().join(','));
 }
 // Switching away and back must not leave two panels open — the failure the old
 // pairwise handlers were one tab away from.
@@ -103,12 +104,9 @@ const before = loadedGauntlet;
 setProfileTab('clash');
 ck(loadedGauntlet === before, 'the Trifecta reads are not paid for by other tabs');
 setProfileTab('gauntlet');
-ck(loadedGauntlet === before + 1, 'opening the Trifecta tab loads its stats');
-// Not memoised on purpose: finishing a Trifecta does not reload the page, and
-// today's placement moves as other people finish, so a cached panel would go
-// stale for the rest of the session.
+ck(loadedGauntlet === before && shown()[0] === 'sprint', 'a retired tab redirects to Sprint without reading its stats');
 setProfileTab('standard'); setProfileTab('gauntlet');
-ck(loadedGauntlet === before + 2, 'reopening the tab re-reads rather than serving stale numbers', String(loadedGauntlet - before));
+ck(loadedGauntlet === before && shown()[0] === 'sprint', 'a repeated retired-tab request also redirects and does not read old stats');
 
 // Sprint fills the same way, and is the cheap one: every number on it is
 // already on userProfileData, so refilling on each tap costs nothing.

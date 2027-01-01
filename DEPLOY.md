@@ -309,13 +309,10 @@ will then fail until the privacy policy stops claiming it, which is the point.
 **No deploy is involved** — these are static pages, live within a minute of the
 push.
 
-### Sixty pages carry this
+### Shared consent script
 
-Seven static pages, the Trifecta archive index, fifty-two generated archive
-days, and the shared `head()` in `tools/gauntlet-archive-render.mjs` for any
-built later. They carry one line each rather than a copy of the banner, which
-is the whole reason `consent.js` is a file: sixty copies is sixty chances for
-one of them to say something the policy does not.
+Current static pages carry one line each rather than a copy of the banner.
+The retired daily archive pages are no longer published.
 
 `tests/docs-consistency` fails if any page carrying the Cloudflare block is
 missing `consent.js`, if the privacy policy stops naming either tracker, or if
@@ -361,9 +358,8 @@ nobody played posts nothing — a daily "nobody played" message is a daily
 reminder that nobody played.
 
 **The Marathon digest uses `DISCORD_TRIFECTA_WEBHOOK`**, which is not a typo.
-It is the same webhook URL you set by hand when the Trifecta had the daily
-slot; the Trifecta is closed and Marathon inherited the channel. Renaming the
-secret would mean setting it again for nothing.
+The existing secret is retained for compatibility with the Marathon digest.
+Do not rename it unless you migrate the secret and its caller together.
 
 ### Making the webhooks
 
@@ -669,7 +665,7 @@ file of your own:
 It holds two lists between backticks:
 
 - **`rawAnswers`** — the words that can BE the puzzle, in Sprint, Marathon,
-  Stakes, Clash and the Trifecta alike.
+  Stakes and Clash alike.
 - **`rawGuesses`** — everything else a player is allowed to type.
 
 A word in `rawGuesses` is accepted as a guess but is never the answer, which is
@@ -880,37 +876,15 @@ Unranked players still *play* at 1000 — that is what `calculateEloChange` read
 them as. The Profile screen says `Unranked` rather than showing a position on a
 board they are not on, the same as the FFA panel beside it.
 
-## The Trifecta board (one-off)
+## Retired daily mode
 
-The Hall of Fame's Trifecta tab is `users` ordered by `bestGauntletScore`: each
-player's best single score on that mode, ever. The mode was ten words, then
-seven, and is now three — and the scale went with it. Ten words pay up to 5,000
-and three pay up to 1,500, so the top of that board was held for good by scores
-nobody can match. A new player cannot reach the top of a board they are allowed
-to see, which is worse than an empty one.
+The old three-word daily mode is permanently retired. Its public pages,
+navigation and archive publication step have been removed. Keep existing
+Firestore records and legacy reward claim identifiers intact. After merging
+the retirement changes, deploy the Firebase Functions so older clients
+cannot start or submit a retired-mode attempt. Do not run the historical
+reset or archive scripts against production.
 
-```bash
-cd ~/wordcade && git pull origin main
-npm install --no-save firebase-admin
-node tools/reset-trifecta-best.mjs --dry-run   # look first
-node tools/reset-trifecta-best.mjs
-```
-
-It **deletes** the field rather than zeroing it, for the same reason the Clash
-sweep above does: `orderBy` leaves out documents that lack the ordered field, so
-a cleared player is off the board until they set a real three-word best.
-Zeroing would fill the top hundred with players tied at nothing.
-
-It is precise about which bests go. `bestGauntletDate` records the day each best
-came from, so a best already set on or after `TRIFECTA_EPOCH` is a three-word
-score and is kept; a stored best with no date at all predates the field that
-records one and goes. The epoch is in four files — `index.html`,
-`functions/index.js`, `tools/gauntlet-archive-render.mjs` and the sweep itself —
-and `tests/hall-of-fame` fails if they disagree, because a sweep run against a
-different day would either wipe a legitimate score or leave an unbeatable one.
-
-It is idempotent; a second run finds nothing. Nothing needs deploying with it —
-the server already stamps `bestGauntletDate` on every new best.
 
 ## The Daily Puzzle archive (`/gauntlet/`)
 

@@ -185,8 +185,8 @@ ok('404 tells crawlers not to index it', /name="robots" content="noindex/.test(n
 ok('404 is not listed in the sitemap', !read('sitemap.xml').includes('404.html'));
 ok('404 carries the shared stylesheet, not a bare page', /\.container\s*\{/.test(notFound));
 ok('404 links back to the game', /href="\/"/.test(notFound));
-ok('404 links to the archive, which is where a dead day-page lands',
-   notFound.includes('href="/gauntlet/"'));
+ok('404 does not link to the retired archive, which is where a dead day-page lands',
+   !notFound.includes('href="/gauntlet/"'));
 
 for (const c of t) console.log(c.cond ? 'ok  ' : 'FAIL', c.name, c.cond ? '' : '— ' + c.detail);
 const bad = t.filter((c) => !c.cond).length;

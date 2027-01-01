@@ -45,7 +45,7 @@ const src = [
   grab(/        function titleText\(equipped\) \{\n[\s\S]*?\n        \}/),
   grab(/        function boardScore\(n\) \{[^\n]*\}/),
   grab(/        function boardDate\(ts\) \{\n[\s\S]*?\n        \}/),
-  grab(/        function dailyBoardRow\(place, name, equipped, scoreCell, note\) \{\n[\s\S]*?\n        \}/),
+  grab(/        function dailyBoardRow\(place, name, equipped, scoreCell, note, isMine = false\) \{\n[\s\S]*?\n        \}/),
 ].join('\n\n');
 const lift = new Function(`${src}\nreturn { titleText, boardScore, boardDate, dailyBoardRow, SHOP_ITEMS };`)();
 const { titleText, boardScore, boardDate, dailyBoardRow, SHOP_ITEMS } = lift;
@@ -112,7 +112,7 @@ const rowOf = (name, equipped, cell = boardScore(1234567)) => dailyBoardRow(3, n
   ck(r.includes('&lt;img') && !r.includes('<img'), 'markup in a handle renders as escaped text', r);
   ck(!/<(?!\/?span\b)(?!\/?div\b)/.test(r), 'no tag but the row div and its spans is emitted', r);
   ck(!r.includes('onload'), 'a tampered banner id is rejected rather than placed in class=""', r);
-  ck(/class="daily-board-row banner_default"/.test(r), '...falling back to the default banner', r);
+  ck(/class="daily-board-row banner_default(?: |")/.test(r), '...falling back to the default banner', r);
   eq('a missing name falls back', /daily-board-name [^"]*">([^<]*)</.exec(rowOf(undefined, {}))[1], 'Player');
 }
 
@@ -120,6 +120,15 @@ const rowOf = (name, equipped, cell = boardScore(1234567)) => dailyBoardRow(3, n
   eq('a negative score clamps to zero', boardScore(-50), '0');
   eq('and a missing one too', boardScore(undefined), '0');
   eq('scores are thousands-separated', boardScore(1234567), '1,234,567');
+}
+
+// The refreshed standings retain the rank, and mark the signed-in player separately.
+{
+  const first = dailyBoardRow(1, 'Player', {}, boardScore(500), '', true);
+  ck(/is-podium place-1 is-me/.test(first), 'first place and the signed-in player are identifiable', first);
+  ck(first.includes('aria-label="Your result"'), 'the personal row is labelled for assistive technology', first);
+  const fourth = dailyBoardRow(4, 'Player', {}, boardScore(50));
+  ck(!/is-podium|is-me|aria-label/.test(fourth), 'other rows have neither decoration', fourth);
 }
 
 // ---- the date stamp -------------------------------------------------------

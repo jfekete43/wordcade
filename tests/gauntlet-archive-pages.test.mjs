@@ -410,7 +410,7 @@ ok('and has no empty line left where the archive block was', !/\n\s*\n/.test(sm)
     ? [...fs.readdirSync(dir).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).map((d) => `gauntlet/${d}/index.html`),
        'gauntlet/index.html'].filter((f) => fs.existsSync(REPO(f)))
     : [];
-  ok('found the shipped archive pages', shipped.length > 40, String(shipped.length));
+  ok('no retired archive pages are shipped', shipped.length === 0, String(shipped.length));
   const bare = shipped.filter((f) => !/<meta name="robots" content="noindex, follow">/.test(fs.readFileSync(REPO(f), 'utf8')));
   ok('every shipped archive page is noindex', bare.length === 0,
      `${bare.length} without it: ${bare.slice(0, 3).join(', ')}`);
@@ -556,11 +556,13 @@ ok('found the support note', supportNote.length > 200, `${supportNote.length} ch
 ok('the support note says it is free', /\bfree\b/i.test(supportNote));
 ok('...and that nothing bought affects scoring',
    /score higher|affects? scoring/i.test(supportNote));
-// The modal link is per-day, so it has to be pointed at the day being viewed
-// rather than left on the hub href it ships with.
-ok('the in-app archive has a per-day link', home.includes('id="archive-full"'));
-ok('...and the Trifecta builds it from the day being viewed',
-   /href: \(d\) => `\/gauntlet\/\$\{d\}\/`/.test(home));
+// The shared archive still supports current modes, but the retired daily
+// mode may not link to deleted pages.
+ok('the in-app archive has a shared per-day link element', home.includes('id="archive-full"'));
+const dailyAt = home.indexOf('            daily: {', home.indexOf('const ARCHIVES = {'));
+const dailyCfg = home.slice(dailyAt, home.indexOf('\n            },', dailyAt));
+ok('retired mode offers neither archive link',
+   /index: null/.test(dailyCfg) && /full: null/.test(dailyCfg));
 // The GUARD and the assignment together: `if (false) { full.href = ... }`
 // still contains the assignment, and leaves every day's link pointing at the
 // hub href the markup ships with.
@@ -594,16 +596,10 @@ for (const page of ['how-to-play.html', 'strategy.html', 'about.html', 'faq.html
                     'privacy.html', 'terms.html']) {
   ok(`the footer still links to ${page}`, footer.includes(`href="${page}"`));
 }
-// Dropping the link must not orphan the pages for a player who wants them:
-// the in-app route is the Trifecta screen's button into the archive modal,
-// and the modal's own link out to the hub.
-ok('the archive still has an in-app way in',
-   /id="gauntlet-archive-btn"[^>]*onclick="window\.openArchive\('daily'\)"/.test(home));
-ok('the archive modal browse view links to the hub too',
-   /archive-more[\s\S]{0,400}?id="archive-index-link"[\s\S]{0,200}?href="\/gauntlet\/"/.test(home));
-ok('and both remaining hub links are inside a modal, not on the page',
-   (home.match(/href="\/gauntlet\/"/g) || []).length === 2,
-   String((home.match(/href="\/gauntlet\/"/g) || []).length));
+// Permanently retired: no public route to the old archive, no generated hub.
+ok('retired feed is hidden from players', /id="gauntlet-feed-container"[^>]*hidden aria-hidden="true"/.test(home));
+ok('neither archive modal link points to the retired hub', !home.includes('href="/gauntlet/"'));
+ok('the retired archive hub is no longer shipped', !fs.existsSync(REPO('gauntlet/index.html')));
 
 let failed = 0;
 for (const c of t) { if (!c.cond) failed++; console.log(`${c.cond ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? '   [' + c.detail + ']' : ''}`); }

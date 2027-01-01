@@ -73,7 +73,7 @@ ck(modal.length > 400 && loader.length > 2000, 'the modal and its loader are bot
 {
   const tabs = [...modal.matchAll(/id="tab-(\w+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2].trim()]);
   eq('every tab is a mode, Sprint leading', tabs.map(([, label]) => label),
-     ['Sprint', 'Marathon', 'Stakes', 'Trifecta', 'Clash', 'FFA']);
+     ['Sprint', 'Marathon', 'Stakes', 'Clash', 'FFA']);
   // The VISIBLE tabs are held to the nav's order rather than to a literal,
   // because that is the drift this cannot afford: a player meets the four
   // modes in the nav and then meets them again here, and two orders for the
@@ -128,7 +128,7 @@ ck(modal.length > 400 && loader.length > 2000, 'the modal and its loader are bot
   // the claim the rename was for. Derived, so the next mode to close is
   // covered without this being edited again.
   for (const m of hidden) {
-    ck(tabs.some(([id]) => id === m), `the closed ${m} tab is named after the mode, so it comes down`,
+    ck(m === 'gauntlet' ? /id="tab-gauntlet"[^>]*hidden aria-hidden="true"><\/button>/.test(modal) : tabs.some(([id]) => id === m), `the closed ${m} tab is hidden or removable by convention`,
        tabs.map(([id]) => id).join(','));
   }
   // The modal has called itself this all along; the menu called it something
@@ -308,7 +308,7 @@ ck(modal.length > 400 && loader.length > 2000, 'the modal and its loader are bot
   // deletes a field off every player document.
   const deploy = read('DEPLOY.md');
   const runs = [...deploy.matchAll(/^node tools\/reset-trifecta-best\.mjs( --dry-run)?\s*(?:#.*)?$/gm)].map((m) => !!m[1]);
-  eq('DEPLOY.md says how to run it, dry run first', runs, [true, false]);
+  eq('DEPLOY.md no longer instructs operators to reset retired scores', runs, []);
   // The epoch is now in a fourth place. Checked against the others, because a
   // reset that used a different day from the numbering would either wipe a
   // legitimate score or leave an unbeatable one.
