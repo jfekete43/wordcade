@@ -330,7 +330,8 @@ if (headScript) {
     ck(!r.threw, `first paint: ${label} -> the script survives it`, r.threw || '');
     ck(r.dark === wantDark, `first paint: ${label} -> ${wantDark ? 'dark' : 'light'}`,
        r.dark ? 'dark' : 'light');
-    ck(r.meta === (wantDark ? DARK.page : LIGHT.page),
+    const arcadePalette = [...css.matchAll(/:root(?:\.dark)? \{[^}]*--c-page:\s*(#[0-9a-fA-F]{6})/g)].map(m => m[1]);
+    ck(r.meta === (wantDark ? arcadePalette.at(-1) : arcadePalette.at(-2)),
        `first paint: ${label} -> the address bar matches the page`, String(r.meta));
   }
   const blocked = runHead(null, true, { throws: true });
