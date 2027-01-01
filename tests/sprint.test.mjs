@@ -307,8 +307,8 @@ ck(!/callStartSprint/.test(landing), 'nor does the landing view itself');
   const card = html.slice(cardFrom, cardTo);
   ck(!new RegExp(`goToMode\\('${modeOnLanding}'\\)`).test(card),
      'so the landing button does not ask goToMode for the mode it is already in', card.slice(-220));
-  ck(/onclick="window\.openSprint\(\)"/.test(card),
-     'it calls openSprint directly — starting the mode you are on is not a mode change',
+  ck(/onclick="window\.activateSprintLanding\(\)"/.test(card),
+     'it activates Sprint directly — starting the mode you are on is not a mode change',
      card.slice(-220));
 }
 
@@ -362,7 +362,7 @@ ck(!/callStartSprint/.test(landing), 'nor does the landing view itself');
     // eslint-disable-next-line no-new-func
     const body = new Function('log', 'rec', 'FROM', 'TARGET', 'OPENS', 'THROWS', `
       let isDailyMode = false, isSprintMode = false, isMarathonMode = false,
-          isVersusMode = false, isFfaMode = false, pendingMode = null;
+          isVersusMode = false, isFfaMode = false, pendingMode = null, sprintOpening = false;
       if (FROM) eval(({sprint:'isSprintMode',marathon:'isMarathonMode',gauntlet:'isDailyMode',
                        clash:'isVersusMode',ffa:'isFfaMode'})[FROM] + ' = true');
       ${modesSrc}
@@ -1261,7 +1261,7 @@ const boardSrc = html.slice(html.indexOf('async function loadSprintBoard()'),
       'resetKeyboardColors', 'setSprintPlaySurfaceVisible', 'paintFinishedSprintBoard',
       'setSprintResultSurface', 'setSprintClock', 'setSprintScoreLabel',
       'setSprintWorth', 'showSprintEndModal', 'startSprintRound', 'called', 'OPTS', `
-        let isSprintMode = false, sprintAttempt = null, sprintOpening = false;
+        let isSprintMode = false, sprintAttempt = null, sprintOpening = false, sprintLandingReady = false, sprintLandingBuffer = "", sprintLandingSubmit = false;
         const window = {};
         ${statsSrc2}
         ${panelSrc}

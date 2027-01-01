@@ -22,7 +22,7 @@
  * Bump CACHE_VERSION whenever the precache list changes; activate deletes
  * every cache that is not the current one.
  */
-const CACHE_VERSION = "lexathon-v3"; // Drop cached pages for the retired mode.
+const CACHE_VERSION = "lexathon-v4"; // Competitive arcade interface.
 
 // Kept small on purpose: enough to boot the game offline, nothing more.
 //
