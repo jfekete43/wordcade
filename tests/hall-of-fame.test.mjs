@@ -232,7 +232,7 @@ ck(modal.length > 400 && loader.length > 2000, 'the modal and its loader are bot
   const rowSrc = between(html, 'finalData.forEach((entry, index) => {', '\n                        });');
   const row = new Function('entry', 'index', 'currentLbTime', 'escapeHtml', 'safeCosmetic',
     'titleText', 'getRankDetails', 'lbScoreText', 'boardDate', 'marathonWeekLabel',
-    `let html = ""; const finalData = [entry];\n${rowSrc}\n});\nreturn html;`);
+    `let html = ""; const currentUser = null; const finalData = [entry];\n${rowSrc}\n});\nreturn html;`);
   // The real one, not a stub: the week label is the thing under test below,
   // and a stub would only prove the test can spell its own return value.
   const weekLabel = new Function(
