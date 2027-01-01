@@ -194,7 +194,7 @@ const trace = async ({ slowProfile = 40, slowAttempt = 40, slowRefresh = 200,
       // Sprint already on screen. Left false by default so every case above
       // keeps measuring exactly what it measured before.
       isSprintMode = ${inSprint};
-      let sprintAttempt = null, sprintOpening = false;
+      let sprintAttempt = null, sprintOpening = false, sprintLandingReady = false, sprintLandingBuffer = "";
       const sprintPlayedToday = () => ${playedSprint};
       const window = { openSprint: async () => { await req('startSprint', ${slowSprint}); sprintAttempt = {}; } };
       let hasLanded = false;
