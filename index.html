@@ -2032,12 +2032,176 @@
             .sprint-result-metrics { padding: var(--s-3); gap: var(--s-2); }
             #menu-modes .menu-mode-card { padding: var(--s-3); }
         }
+
+        /* Competitive arcade presentation — all play surfaces still use their existing IDs. */
+        :root {
+            --c-page:#f4f5fa; --c-panel:#ffffff; --c-raised:#f0f1f7;
+            --c-line:#e1e4ee; --c-line-2:#cbd1df; --c-ink:#182032;
+            --c-ink-2:#303a51; --c-ink-3:#515e75; --c-ink-4:#64718a;
+            --c-ink-5:#69758b; --c-ink-6:#7a8598;
+            --c-sprint:#6246c5; --c-marathon:#087363; --c-endless:#50701a; --c-clash:#aa4b19;
+            --c-correct:#16704d; --c-present:#936019; --c-absent:#d9dde8; --c-absent-ink:#465168;
+            --medal-gold:#92610b; --medal-silver:#52647f; --medal-bronze:#9d5128;
+            --arcade-nav-width:184px;
+        }
+        :root.dark {
+            --c-page:#10141c; --c-panel:#181e2b; --c-raised:#222b3a;
+            --c-line:#2c3546; --c-line-2:#3b4659; --c-ink:#f0f2fc;
+            --c-ink-2:#dde2f1; --c-ink-3:#b1bbd0; --c-ink-4:#a3aec6;
+            --c-ink-5:#8e9bb4; --c-ink-6:#748098;
+            --c-sprint:#b6a4ff; --c-marathon:#51d2b3; --c-endless:#c7e77f; --c-clash:#ffb178;
+            --c-correct:#54c99a; --c-present:#eab95e; --c-absent:#343d50; --c-absent-ink:#acb7cd;
+            --c-on-accent:#10141c;
+            --medal-gold:#f5ca69; --medal-silver:#c5d1e4; --medal-bronze:#e4a279;
+        }
+        /* Preserve semantic colours and explicit cosmetic themes. */
+        body { padding-bottom:calc(76px + env(safe-area-inset-bottom)); overflow-anchor:none; }
+        .arcade-head { margin-top:0; }
+        .arcade-title { filter:none; }
+        .arcade-menu button { border-radius:10px; }
+        #arcade-mode-heading { width:min(calc(100% - 32px), var(--w-col)); margin:14px 0 4px;
+            display:flex; align-items:center; gap:12px; text-align:left; }
+        #arcade-mode-icon, .arcade-mode-icon { display:grid; place-items:center; flex:0 0 44px;
+            width:44px; height:44px; border-radius:13px; color:var(--c-mode);
+            background:color-mix(in srgb,var(--c-mode) 15%,var(--c-panel)); }
+        #arcade-mode-icon svg, .arcade-mode-icon svg { width:24px; height:24px; }
+        #arcade-mode-name { margin:0; color:var(--c-mode); font-size:clamp(25px,7vw,32px); line-height:1.15; letter-spacing:-.035em; }
+        #arcade-mode-description { margin:4px 0 0; color:var(--c-ink-4); font-size:13px; }
+        #mode-lockup b { color:var(--c-mode); }
+        #mode-bar { --c-mode:var(--c-sprint); }
+        #arcade-primary-nav { position:fixed; z-index:30; bottom:0; left:0; right:0;
+            display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;
+            background:var(--c-panel); border-top:1px solid var(--c-line-2);
+            padding:7px 7px calc(7px + env(safe-area-inset-bottom)); }
+        #arcade-primary-nav button { background:none; border:0; border-radius:11px;
+            color:var(--c-ink-3); display:flex; align-items:center; justify-content:center;
+            flex-direction:column; gap:4px; min-height:48px; line-height:1.1;
+            font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+        #arcade-primary-nav button:first-of-type { color:var(--c-sprint); background:color-mix(in srgb,var(--c-sprint) 10%,var(--c-panel)); }
+        #arcade-primary-nav svg { width:21px; height:21px; }
+        #arcade-primary-nav button:hover, #arcade-primary-nav button:focus-visible { background:var(--c-raised); color:var(--c-ink); }
+        .arcade-sidebar-brand { display:none; }
+        @media(min-width:900px) {
+            body { padding-left:var(--arcade-nav-width); padding-bottom:36px; }
+            #arcade-primary-nav { top:0; right:auto; width:var(--arcade-nav-width); bottom:0; padding:24px 12px;
+                border-top:0; border-right:1px solid var(--c-line-2); display:flex; flex-direction:column; gap:8px; }
+            #arcade-primary-nav button { flex-direction:row; justify-content:flex-start; padding:0 12px; gap:12px; font-size:14px; }
+            .arcade-sidebar-brand { display:block; color:var(--c-ink); font-size:22px; font-weight:800; margin:0 10px 24px; letter-spacing:-.06em; }
+        }
+        .modal-box { border-radius:20px; }
+        #main-menu-modal .modal-box, #versus-lobby-modal .modal-box { width:min(530px,100%); min-width:0!important; text-align:left; }
+        #main-menu-modal .modal-title, #versus-lobby-modal .modal-title { text-align:left; font-size:28px; margin:0 0 6px; letter-spacing:-.035em; }
+        .arcade-subtitle { margin:0 0 16px; color:var(--c-ink-4); font-size:14px; }
+        #menu-modes { grid-template-columns:minmax(0,1fr); gap:9px; }
+        #menu-modes .menu-mode-card { display:grid; grid-template-columns:44px minmax(0,1fr) auto;
+            align-items:center; gap:12px; text-align:left; border-radius:14px;
+            border:1px solid var(--c-line-2); border-left:3px solid var(--c-mode); min-height:78px; padding:12px; }
+        #menu-modes .menu-mode-card[aria-current=true] { box-shadow:none; border-color:var(--c-mode); }
+        #menu-modes .menu-mode-card:hover { background:color-mix(in srgb,var(--c-mode) 7%,var(--c-panel)); }
+        #menu-modes .menu-mode-card b { display:block; color:var(--c-mode); font-size:19px; letter-spacing:-.02em; text-transform:none; }
+        #menu-modes .menu-mode-card em { display:block; margin-top:4px; font-size:12px; }
+        .arcade-mode-meta { display:flex; flex-direction:column; align-items:flex-end; white-space:nowrap; color:var(--c-mode); font-size:11px; line-height:1.5; }
+        .arcade-mode-meta strong { font-size:15px; font-weight:750; }
+        @media(max-width:360px) {
+            #menu-modes .menu-mode-card { grid-template-columns:34px minmax(0,1fr) auto; gap:7px; padding:8px; }
+            .arcade-mode-icon { width:34px; height:34px; }
+            .arcade-mode-meta { font-size:10px; } .arcade-mode-meta strong { font-size:12px; }
+        }
+        #main-menu-modal .modal-buttons { gap:8px!important; margin-top:16px!important; }
+        #main-menu-modal .menu-list-btn { border-radius:11px; text-align:left; padding:12px 14px; }
+        #sprint-card, #sprint-done-panel, #daily-board-card, #versus-track-container { border-radius:16px; }
+        #sprint-card { border:1px solid var(--c-line-2); border-top:3px solid var(--c-sprint); }
+        #sprint-card-title { color:var(--c-sprint); }
+        #sprint-card-btn, .btn-primary, .btn-clash, .btn-quiet { border-radius:10px; }
+        #board { overflow-anchor:none; min-height:calc(5 * var(--cell) + 4 * var(--s-3)); }
+        #board .tile { border-style:solid; border-radius:9px; }
+        body:not([class*="theme-"]) #board .tile:not(.typed):not(.correct):not(.present):not(.absent) { background:var(--c-panel); }
+        #keyboard { overflow-anchor:none; }
+        #keyboard .key { border-radius:8px; }
+        #message { height:24px; min-height:24px; flex-shrink:0; font-size:14px; line-height:24px; }
+        #versus-track-container { overflow-anchor:none; background:var(--c-panel); border:1px solid var(--c-line-2);
+            padding:12px; width:min(calc(100% - 32px),var(--w-col)); }
+        #versus-track { display:grid; gap:9px; margin-top:10px; border-top:1px solid var(--c-line); padding-top:8px; }
+        .clash-scoreline { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
+        .clash-scoreline strong { display:block; line-height:1.1; font-size:28px; font-weight:800; }
+        .clash-scoreline small { display:block; font-size:11px; color:var(--c-ink-4); }
+        .clash-scoreline > :last-child { text-align:right; }
+        #clash-timer-display { font-size:17px; color:var(--c-clash); font-weight:800; padding:5px 10px; background:var(--c-raised); border-radius:8px; text-align:center; }
+        .clash-momentum { height:12px; position:relative; border-radius:99px; overflow:hidden; background:var(--c-clash); }
+        #tug-fill { background:var(--c-clash); position:absolute; right:0; height:100%; width:50%; transition:width .4s ease; }
+        .clash-momentum { background:var(--c-marathon); }
+        .clash-momentum i { position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--c-ink); opacity:.65; }
+        .clash-momentum-label { text-align:center; font-size:11px; color:var(--c-ink-4); }
+        #vs-guest-score { color:var(--c-marathon); } #vs-host-score { color:var(--c-clash); }
+        #vs-guest-word-count { color:var(--c-marathon)!important; } #vs-host-word-count { color:var(--c-clash)!important; }
+        #versus-track-container .vs-profile-area { min-width:0; }
+        #versus-track-container.you-host > div:first-child { flex-direction:row-reverse; }
+        #versus-track-container.you-host #vs-host-banner .lb-name-col { text-align:left!important; padding:0 10px 0 0!important; }
+        #versus-track-container.you-host #vs-guest-banner .lb-name-col { text-align:right!important; padding:0 0 0 10px!important; }
+        #versus-track-container.you-host #host-mini-board { justify-content:start!important; }
+        #versus-track-container.you-host #guest-mini-board { justify-content:end!important; }
+        #versus-track-container.you-host #vs-host-word-count { text-align:left!important; color:var(--c-marathon)!important; }
+        #versus-track-container.you-host #vs-guest-word-count { text-align:right!important; color:var(--c-clash)!important; }
+        #versus-track-container.you-host .clash-scoreline > :first-child { grid-column:3; grid-row:1; text-align:right; }
+        #versus-track-container.you-host .clash-scoreline > :last-child { grid-column:1; grid-row:1; text-align:left; }
+        #versus-track-container.you-host .clash-scoreline > :nth-child(2) { grid-column:2; grid-row:1; }
+        #versus-track-container.you-host #vs-host-score { color:var(--c-marathon); }
+        #versus-track-container.you-host #vs-guest-score { color:var(--c-clash); }
+        #versus-track-container.you-host .clash-momentum { background:var(--c-clash); }
+        #versus-track-container.you-host #tug-fill { left:0; right:auto; background:var(--c-marathon); }
+        #clash-practice-modal .clash-momentum { background:var(--c-clash); }
+        #practice-keys .key { border-radius:8px; }
+        #practice-board .tile { border-style:solid; border-radius:9px; }
+        #vs-guest-name, #vs-host-name { white-space:nowrap; }
+        .arcade-match-choice { padding:14px; border:1px solid var(--c-line-2); border-radius:14px; background:var(--c-raised); margin:0 0 10px; }
+        .arcade-match-choice h3 { margin:0 0 4px; font-size:17px; color:var(--c-clash); }
+        .arcade-match-choice p { margin:0 0 10px; color:var(--c-ink-4); font-size:13px; }
+        .arcade-match-choice button { width:100%; }
+        .arcade-match-choice .arcade-join { display:flex; gap:8px; margin-top:8px; }
+        .arcade-match-choice .arcade-join input { min-width:0; flex:1; margin:0; }
+        .arcade-match-choice .arcade-join button { width:auto; }
+        /* Same grid for every placing. The player's cosmetics remain owned/equipped;
+           public boards and the live race intentionally use a cleaner presentation. */
+        .daily-board-row, #leaderboard-list .lb-entry, #lb-you .lb-entry, #versus-track-container .lb-entry {
+            background:var(--c-panel)!important; border:1px solid var(--c-line)!important;
+            border-radius:10px!important; box-shadow:none!important; animation:none!important; }
+        .daily-board-row::before,.daily-board-row::after,#leaderboard-list .lb-entry::before,#leaderboard-list .lb-entry::after,
+        #lb-you .lb-entry::before,#lb-you .lb-entry::after,#versus-track-container .lb-entry::before,#versus-track-container .lb-entry::after {
+            display:none!important; content:none!important; }
+        #leaderboard-list { max-height:min(46vh,430px); padding:5px; }
+        #leaderboard-list .lb-entry { min-height:46px; margin-bottom:5px; }
+        .daily-board-row { min-height:44px; }
+        .daily-board-row.place-1, .lb-entry.place-1 { --medal:var(--medal-gold); }
+        .daily-board-row.place-2, .lb-entry.place-2 { --medal:var(--medal-silver); }
+        .daily-board-row.place-3, .lb-entry.place-3 { --medal:var(--medal-bronze); }
+        .daily-board-row.is-podium,#leaderboard-list .lb-entry.is-podium {
+            background:color-mix(in srgb,var(--medal) 12%,var(--c-panel))!important;
+            border-color:color-mix(in srgb,var(--medal) 58%,var(--c-line))!important;
+            border-left:3px solid var(--medal)!important; }
+        .daily-board-row.is-podium .daily-board-place,.daily-board-row.is-podium .daily-board-score,
+        #leaderboard-list .lb-entry.is-podium .lb-rank,#leaderboard-list .lb-entry.is-podium .lb-score { color:var(--medal); }
+        .daily-board-row.is-podium .daily-board-place { background:transparent; border:none; min-width:29px; }
+        #leaderboard-list .lb-entry.is-me,.daily-board-row.is-me { outline:2px solid var(--c-sprint); outline-offset:-2px; }
+        #leaderboard-list .lb-score { white-space:nowrap; }
+        /* Keyboard-initiated Sprint; card remains an accessible retry entry point. */
+        #sprint-card.sprint-ready #sprint-card-head { display:none; }
+        #sprint-card.sprint-ready { padding:12px; }
+        #sprint-card.sprint-ready #sprint-card-btn { padding:9px; }
+        #sprint-card.sprint-ready #sprint-card-body { font-size:13px; }
+        #sprint-card.sprint-ready #sprint-card-stats:empty { display:none; }
+        .arcade-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; }
+        .arcade-next button { border:1px solid var(--c-line-2); background:var(--c-raised); color:var(--c-ink);
+            padding:11px 8px; border-radius:10px; cursor:pointer; font:inherit; font-weight:650; }
+        .arcade-next button:hover { border-color:var(--c-sprint); }
+        @media(prefers-reduced-motion:reduce) { #tug-fill { transition:none; } }
+        body.reduce-motion #tug-fill { transition:none; }
+
     </style>
     <!-- The browser chrome above the page. Without this the address bar
          stays paper-coloured over a dark page. The manifest's theme_color
          cannot do this job: it is read at install time and knows nothing
          about a preference, so it stays paper and this one moves. -->
-    <meta name="theme-color" content="#f7f3ea">
+    <meta name="theme-color" content="#f4f5fa">
     <!-- THEME, APPLIED BEFORE THE FIRST PAINT.
 
          Everything else about settings lives in the Settings module near
@@ -2054,7 +2218,7 @@
          paint end up disagreeing. -->
     <script>
         (function () {
-            var PAGE = { light: "#f7f3ea", dark: "#1a1712" };
+            var PAGE = { light: "#f4f5fa", dark: "#10141c" };
             window.__applyTheme = function (pref) {
                 var mode = pref === "system"
                     ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
@@ -2130,6 +2294,8 @@
     <!-- What replaces both rows above on a phone. Carries Sprint's name and
          colour in the markup for the same reason the nav does: it is correct
          before any script runs, and renderModeNav only moves it after that. -->
+    <nav id="arcade-primary-nav" aria-label="Primary navigation"><span class="arcade-sidebar-brand">Lexathon<span style="color:var(--c-sprint)">.</span></span><button type="button" onclick="window.showMainMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" onclick="window.showLeaderboard()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/></svg><span>Boards</span></button><button type="button" onclick="window.openProfileMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profile</span></button><button type="button" onclick="window.openShopMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C4 8 5 1 9 3c2 1 3 5 3 5zm0 0c8 0 7-7 3-5-2 1-3 5-3 5z"/></svg><span>Rewards</span></button></nav>
+    <div id="arcade-mode-heading" style="--c-mode:var(--c-sprint)"><span id="arcade-mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9H3m9 0 5 5"/></svg></span><div><h2 id="arcade-mode-name">Sprint</h2><p id="arcade-mode-description">One word. Five guesses. Fastest solve breaks ties.</p></div></div>
     <div id="mode-bar" style="--c-mode: var(--c-sprint);">
         <button id="mode-lockup" type="button" aria-haspopup="dialog"
                 aria-label="Lexathon menu and game modes" onclick="window.showMainMenu()">
@@ -2267,7 +2433,7 @@
              already in - the button did nothing at all. This is not a mode
              change; it is "start playing the mode I am already on". The
              nav is still the only way BETWEEN modes. -->
-        <button id="sprint-card-btn" onclick="window.openSprint()">Play Today's Word</button>
+        <button id="sprint-card-btn" onclick="window.activateSprintLanding()">Play Today's Word</button>
     </div>
 
     <!-- Marathon. The position is the week's shape, so it carries the
@@ -2321,22 +2487,14 @@
             </div>
         </div>
 
-        <div id="versus-track" style="position: relative; padding-top: 15px; margin-top: 15px; border-top: 1px solid var(--c-line-2); height: 60px;">
-            <!-- THE TUG-OF-WAR BAR -->
-            <div style="position: absolute; top: 50%; left: 15%; right: 15%; height: 12px; background: var(--c-raised); border: 2px solid var(--c-ink-6); border-radius: 6px; overflow: hidden; transform: translateY(-50%);">
-                <div id="tug-fill" style="width: 50%; height: 100%; background: linear-gradient(90deg, var(--c-present), var(--c-correct)); transition: width 0.5s ease-out;"></div>
-                <!-- Center Line Marker -->
-                <div style="position: absolute; top: 0; left: 50%; width: 2px; height: 100%; background: var(--c-ink); transform: translateX(-50%); opacity: 0.3;"></div>
+        <div id="versus-track">
+            <div class="clash-scoreline">
+                <div><small id="vs-guest-role">Guest</small><strong id="vs-guest-score">0</strong></div>
+                <div id="clash-timer-display">7:00</div>
+                <div><small id="vs-host-role">Host</small><strong id="vs-host-score">0</strong></div>
             </div>
-
-            <!-- TIMER -->
-            <div style="position: absolute; left: 50%; top: -10px; transform: translateX(-50%); text-align: center;">
-                <div id="clash-timer-display" style="font-size: var(--fs-5); color: var(--c-clash); font-weight: bold; background: var(--c-panel); padding: 0 10px; border-radius: 5px;">7:00</div>
-            </div>
-            
-            <!-- SCORES -->
-            <div id="vs-guest-score" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: var(--fs-5); font-weight: bold; color: var(--c-present);">0</div>
-            <div id="vs-host-score" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: var(--fs-5); font-weight: bold; color: var(--c-correct);">0</div>
+            <div class="clash-momentum"><div id="tug-fill"></div><i aria-hidden="true"></i></div>
+            <div class="clash-momentum-label">Match momentum · 1,000-point lead to win</div>
         </div>
     </div>
 
@@ -2517,6 +2675,7 @@
         </div>
         <button class="btn-primary" id="btn-sprint-share-panel" style="width:100%; margin-top: var(--s-6);"
                 onclick="window.shareSprintResult('btn-sprint-share-panel')">Share Result</button>
+        <div class="arcade-next"><button onclick="window.goToMode('marathon')">Play Marathon</button><button onclick="window.showMainMenu()">All modes</button></div>
     </div>
 
     <!-- Trifecta headline card. The Trifecta is the reason to come back
@@ -2649,26 +2808,23 @@
          they are: green for a win and red for a loss are signals, not theme. -->
     <div id="versus-lobby-modal" class="modal-overlay">
         <div class="modal-box" style="border-color: var(--c-clash);">
-            <h2 class="modal-title">Head-to-Head</h2>
-                <div class="modal-stats" style="color: var(--c-ink-3); font-size: var(--fs-3); margin-bottom: 25px;">
-                    Score Attack rules. No Continues. <br>First to 1,000 points or highest score when time expires wins!
-                </div>
-            
+            <h2 class="modal-title" style="color:var(--c-clash)">Clash</h2>
+            <p class="arcade-subtitle">Matchmaking · race to a 1,000-point lead or the highest score after seven minutes.</p>
             <div id="lobby-action-view">
-                <div class="modal-buttons">
-                    <button class="btn-clash" onclick="window.findRandomMatch()">Find Random Match</button>
-                    
-                    <!-- NEW LIVE COUNTER DIV HERE -->
-                    <div id="active-searchers-text" style="color: var(--c-clash); font-size: var(--fs-2); margin-top: 5px; font-style: italic; text-align: center;">Checking Arcade...</div>
-                    
-                    <div style="margin: 15px 0; color: var(--c-ink-6); font-style: italic; font-size: var(--fs-2); font-weight: bold; text-align: center;">- OR PLAY WITH FRIEND -</div>
-                    
-                    <button class="btn-quiet" style="border-color: var(--c-clash) !important; color: var(--c-clash);" onclick="window.hostMatch()">Host Private Match</button>
-                    <div style="display: flex; gap: 5px; margin-top: 5px;">
-                        <input type="text" id="join-code-input" class="input-field" maxlength="5" placeholder="Code" style="margin-bottom: 0;">
-                        <button class="btn-quiet" style="flex-grow: 1;" onclick="window.joinMatch()">Join</button>
-                    </div>
-                </div>
+                <section class="arcade-match-choice">
+                    <h3>Ranked match</h3><p>Compete against another player for your rating.</p>
+                    <button class="btn-clash" onclick="window.findRandomMatch()">Find Match</button>
+                    <div id="active-searchers-text" style="font-size:var(--fs-2);margin-top:8px;text-align:center;">Checking Arcade...</div>
+                </section>
+                <section class="arcade-match-choice">
+                    <h3>Private match</h3><p>Create a room and share an invite with a friend, or enter their code.</p>
+                    <button class="btn-quiet" onclick="window.hostMatch()">Invite a Friend</button>
+                    <div class="arcade-join"><input type="text" id="join-code-input" class="input-field" maxlength="5" placeholder="Room code" aria-label="Room code"><button class="btn-quiet" onclick="window.joinMatch()">Join</button></div>
+                </section>
+                <section class="arcade-match-choice">
+                    <h3>Practice</h3><p>Play a simulated opponent. No rating, records or rewards.</p>
+                    <button class="btn-quiet" onclick="window.openClashPractice()">Play Computer</button>
+                </section>
             </div>
 
             <div id="lobby-waiting-view" style="display: none; width: 100%; text-align: center;">
@@ -2685,7 +2841,7 @@
                 <div id="waiting-sub-text" style="font-size: var(--fs-2); color: var(--c-ink-3); margin-bottom: 20px; font-style: italic;"></div>
                 
                 <p style="font-size: var(--fs-2); color: var(--c-ink-3); margin-bottom: 20px;">
-                    First player to 1,000 points wins! <br>
+                    First player to a 1,000-point lead wins! <br>
                     If time expires, the highest score takes the victory.<br>
                     <i style="color: var(--c-loss);">Failing a word deducts 50 points!</i>
                 </p>
@@ -2873,9 +3029,23 @@
     </div>
 
     <!-- MAIN MENU MODAL -->
+    <div id="clash-practice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="practice-title">
+        <div class="modal-box practice-box" style="width:min(460px,100%);min-width:0;">
+            <h2 id="practice-title" class="modal-title" style="color:var(--c-clash);margin:0;">Clash Practice</h2>
+            <p class="arcade-subtitle">Unranked · simulated opponent</p>
+            <div class="clash-scoreline"><div><small>You</small><strong id="practice-you" style="color:var(--c-marathon)">0</strong></div><strong id="practice-clock" style="font-size:18px;">7:00</strong><div><small>Computer</small><strong id="practice-bot" style="color:var(--c-clash)">0</strong></div></div>
+            <div class="clash-momentum" style="margin:12px 0 8px;"><div id="practice-fill" style="background:var(--c-marathon);height:100%;width:50%;"></div><i aria-hidden="true"></i><span style="position:absolute;inset:0 0 0 auto;width:0;background:var(--c-clash);"></span></div>
+            <div id="practice-status" role="status" style="min-height:42px;font-size:13px;color:var(--c-ink-3);padding:5px 0;"></div>
+            <div id="practice-board" style="display:grid;justify-content:center;grid-auto-rows:var(--cell);gap:var(--s-3);margin:0 auto 12px;"></div>
+            <div id="practice-keys" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div class="arcade-next"><button id="practice-skip">Skip (2)</button><button id="practice-restart" style="display:none;">Play again</button><button id="practice-exit">Back to lobby</button></div>
+        </div>
+    </div>
+
     <div id="main-menu-modal" class="modal-overlay">
         <div class="modal-box" style="min-width: 300px;">
-            <h2 class="modal-title">Menu</h2>
+            <h2 class="modal-title">Pick your challenge</h2>
+            <p class="arcade-subtitle">Four ways to compete.</p>
             <!-- Filled by renderMenuModes from the same table the nav reads,
                  so a mode hidden in the table disappears from both. -->
             <div id="menu-modes"></div>
@@ -2890,7 +3060,7 @@
                 <button class="menu-list-btn" onclick="window.openHowToPlay()">How To Play</button>
                 <button class="menu-list-btn" onclick="window.showLeaderboard()">Hall of Fame</button>
                 <button class="menu-list-btn" onclick="window.openProfileMenu()">Profile &amp; Stats</button>
-                <button class="menu-list-btn" onclick="window.openShopMenu()">Item Shop</button>
+                <button class="menu-list-btn" onclick="window.openShopMenu()">Rewards &amp; Shop</button>
                 <button id="btn-challenges" class="menu-list-btn" onclick="window.openChallengesMenu()">Challenges</button>
                 <button class="menu-list-btn is-quiet" onclick="window.openSettingsMenu()">Settings</button>
                 <button id="btn-sign-out" class="menu-list-btn is-quiet" style="display:none;" onclick="window.handleAuthAction()">Sign Out</button>
@@ -6084,7 +6254,7 @@
                                 titleStr = `<span class="${rankObj.class}" style="text-transform:uppercase;">${rankObj.name}</span>`;
                             }
             
-                            html += `<div class="lb-entry ${bannerClass}"><div class="lb-rank">#${index + 1}</div><div class="lb-name-col"><div class="lb-name ${nameClass}">${escapeHtml(entry.name || "Guest")}</div><div class="lb-date" style="color:var(--c-clash);">${titleStr}${titleStr && dateStr ? " - " : ""}${dateStr}</div></div><div class="lb-score">${lbScoreText(currentLbTime, entry.score)}</div></div>`;
+                            html += `<div class="lb-entry ${bannerClass}${index < 3 ? " is-podium place-" + (index + 1) : ""}${currentUser && entry.uid === currentUser.uid ? " is-me" : ""}"><div class="lb-rank">#${index + 1}</div><div class="lb-name-col"><div class="lb-name ${nameClass}">${escapeHtml(entry.name || "Guest")}</div><div class="lb-date" style="color:var(--c-clash);">${titleStr}${titleStr && dateStr ? " - " : ""}${dateStr}</div></div><div class="lb-score">${lbScoreText(currentLbTime, entry.score)}</div></div>`;
                         }); 
                         // A rating board only indexes players who have earned a
                         // rating, so a brand-new one really is empty rather than
@@ -6122,6 +6292,9 @@
         // One at a time. The landing loads today's result by itself, and a tap
         // on the gate while that is still in the air would start a second one.
         let sprintOpening = false;
+        let sprintLandingReady = false;
+        let sprintLandingBuffer = "";
+        let sprintLandingSubmit = false;
         let sprintClockTimer = null;
         let sprintClockStartedAt = 0;
         let sprintWorthTimer = null;
@@ -6425,6 +6598,26 @@
         // The bar says which mode you are in, in that mode's colour. One
         // variable carries it: --c-mode drives the name AND the letter on the
         // mark, so the two cannot disagree about which mode this is.
+        const ARCADE_MODE_ICONS = {"sprint": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v9H3m9 0 5 5\"/></svg>", "marathon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M9 3v18m6-18v18M3 9h18M3 15h18\"/></svg>", "endless": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7c3-4 6 4 9 0s6 4 9 0M3 12c3-4 6 4 9 0s6 4 9 0M3 17c3-4 6 4 9 0s6 4 9 0\"/></svg>", "clash": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 3 8 4 8 11-2 2L6 12 3 3Zm18 0-8 4M3 21l4-4m10-4 4-4m-5 10 3-3\"/></svg>"};
+        const ARCADE_MODE_DESCRIPTION = {
+            sprint: "One word. Five guesses. Fastest solve breaks ties.",
+            marathon: "Twenty words. Make every guess count.",
+            endless: "Keep solving or bank your points.",
+            clash: "Race to a 1,000-point lead in seven minutes."
+        };
+        function arcadeModeMeta(mode) {
+            const p = userProfileData || {};
+            if (mode === "sprint") return sprintPlayedToday() ? ["Completed", "Today"] : ["Daily", "Challenge"];
+            if (mode === "marathon" && marathonAttempt && marathonAttempt.week === marathonKeyFor(new Date())) {
+                const count = Number(marathonAttempt.wordCount) || 20;
+                const done = marathonAttempt.status === "finished" ? count : Number(marathonAttempt.wordIndex) || 0;
+                return [done + " / " + count, "complete"];
+            }
+            if (mode === "endless" && Number(p.bestRunScore) > 0) return [Number(p.bestRunScore).toLocaleString() + " pts", "Best run"];
+            if (mode === "clash" && Number.isFinite(Number(p.mmr)) && p.mmr != null) return [Number(p.mmr).toLocaleString(), getRankDetails(Number(p.mmr)).name + " · rating"];
+            return mode === "marathon" ? ["20 words", "Weekly"] : mode === "endless" ? ["Unlimited", "Run"] : mode === "clash" ? ["Unranked", "Play to place"] : ["", ""];
+        }
+
         function renderModeLockup(here) {
             const bar = document.getElementById("mode-bar");
             if (!bar) return;
@@ -6446,6 +6639,13 @@
             if (document.body) document.body.style.setProperty("--wm-mode", cfg.color.replace("--c-", "--wm-"));
             const name = document.getElementById("mode-lockup-name");
             if (name) name.innerText = cfg.label;
+            const heading = document.getElementById("arcade-mode-heading");
+            if (heading) {
+                heading.style.setProperty("--c-mode", cfg.color);
+                heading.querySelector("#arcade-mode-name").textContent = cfg.label.charAt(0) + cfg.label.slice(1).toLowerCase();
+                heading.querySelector("#arcade-mode-description").textContent = ARCADE_MODE_DESCRIPTION[here] || cfg.blurb;
+                heading.querySelector("#arcade-mode-icon").innerHTML = ARCADE_MODE_ICONS[here] || "";
+            }
         }
 
         // Built from VISIBLE_MODES, so a mode retired in the table leaves the
@@ -6458,7 +6658,9 @@
                 const current = m === here ? ' aria-current="true"' : "";
                 return `<button type="button" class="menu-mode-card" style="--c-mode: ${cfg.color};"` +
                     `${current} onclick="window.pickModeFromMenu('${m}')">` +
-                    `<b>${escapeHtml(cfg.label)}</b><em>${escapeHtml(cfg.blurb || "")}</em></button>`;
+                    `<span class="arcade-mode-icon">${ARCADE_MODE_ICONS[m] || ""}</span>` +
+                    `<span><b>${escapeHtml(cfg.label.charAt(0) + cfg.label.slice(1).toLowerCase())}</b><em>${escapeHtml(ARCADE_MODE_DESCRIPTION[m] || cfg.blurb || "")}</em></span>` +
+                    `<span class="arcade-mode-meta"><strong>${escapeHtml(arcadeModeMeta(m)[0])}</strong><span>${escapeHtml(arcadeModeMeta(m)[1])}</span></span></button>`;
             }).join("");
         }
 
@@ -6615,7 +6817,7 @@
             // A hidden mode is unreachable, not merely unlisted: an old
             // invite link, a bookmarked onclick or a stale cached page
             // would otherwise walk straight into a lobby nobody can fill.
-            if (!MODES[target] || MODES[target].hidden || target === currentMode()) return;
+            if (!MODES[target] || MODES[target].hidden || target === currentMode() || sprintOpening) return;
 
             if (isSprintMode) {
                 window.leaveSprint();
@@ -7395,6 +7597,7 @@
             renderSprintCard();
             refreshClaimableDot();
             autoOpenSprintResult();
+            if (sprintLandingReady && sprintLandingBuffer && !sprintOpening) window.activateSprintLanding();
             // Yesterday's placement. Fire and forget, like the Trifecta's:
             // two reads that must not hold up the screen.
             showPreviousCallout("sprint");
@@ -7406,6 +7609,7 @@
         window.openSprint = async function(opts) {
             if (sprintOpening) return;
             const silent = !!(opts && opts.silent);
+            const fromLanding = !!(opts && opts.fromLanding) || sprintLandingReady;
             document.getElementById("main-menu-modal").style.display = "none";
             if (!currentUser) return;
             // Guests welcome, same as the Daily. Nothing here is worth gating:
@@ -7426,7 +7630,9 @@
             // is to have happened by the time they type five letters.
             callGuessSprintWord({ warm: true }).catch(() => {});
             try {
-                sprintAttempt = (await callStartSprint()).data.attempt;
+                const attempt = (await callStartSprint()).data.attempt;
+                if (fromLanding && (!isSprintMode || !sprintLandingReady)) return;
+                sprintAttempt = attempt;
                 if (!sprintAttempt) throw new Error("Couldn't start today's Sprint.");
             } catch (e) {
                 console.error(e);
@@ -7467,7 +7673,17 @@
                 else showSprintEndModal(sprintAttempt, true);
             } else {
                 startSprintRound();
+                if (fromLanding && sprintLandingBuffer) {
+                    currentGuess = sprintLandingBuffer;
+                    updateCurrentRowDisplay();
+                    if (sprintLandingSubmit && currentGuess.length === 5) {
+                        // Submit through the very same server-grading input handler, after the attempt exists.
+                        window.handleInput("ENTER");
+                    }
+                }
             }
+            sprintLandingReady = false;
+            sprintLandingBuffer = ""; sprintLandingSubmit = false;
         }
 
         function startSprintRound() {
@@ -7926,6 +8142,20 @@
         // is not playing: this paints the gate and today's board and touches
         // no Cloud Function. Stakes stays initialised underneath, so leaving
         // Sprint drops straight into a live run rather than booting one.
+        window.activateSprintLanding = async function() {
+            if (!sprintLandingReady || !isSprintMode || sprintAttempt || sprintOpening) return;
+            if (!currentUser) { showMessage("Connecting… try again in a moment"); return; }
+            const btn = document.getElementById("sprint-card-btn");
+            btn.disabled = true;
+            btn.textContent = "Connecting…";
+            await window.openSprint({ silent:true, fromLanding:true });
+            btn.disabled = false;
+            if (sprintLandingReady && isSprintMode) {
+                renderSprintCard();
+                showMessage("Couldn't connect. Tap to retry.");
+            }
+        };
+
         function showSprintLanding() {
             isSprintMode = true;
             sprintAttempt = null;
@@ -7936,7 +8166,12 @@
             document.getElementById("marathon-header").style.display = "none";
             document.getElementById("sprint-header").style.display = "none";
             document.getElementById("sprint-card").style.display = "block";
-            setSprintPlaySurfaceVisible(false);
+            sprintLandingReady = true;
+            sprintLandingBuffer = ""; sprintLandingSubmit = false;
+            document.getElementById("sprint-card").classList.add("sprint-ready");
+            currentGuess = ""; currentRow = 0; isAnimating = false;
+            createBoard(); resetKeyboardColors();
+            setSprintPlaySurfaceVisible(true);
             renderModeNav();
             renderSprintCard();
             loadSprintBoard();
@@ -7981,6 +8216,7 @@
         }
 
         window.leaveSprint = function() {
+            sprintLandingReady = false; sprintLandingBuffer = ""; sprintLandingSubmit = false;
             document.getElementById("sprint-end-modal").style.display = "none";
             document.getElementById("sprint-done-panel").style.display = "none";
             hidePreviousCallout("sprint");
@@ -9655,6 +9891,9 @@
                     }
 
                     // Update Ranks & Banners with Global Positioning
+                    document.getElementById("versus-track-container").classList.toggle("you-host", isMatchHost);
+                    document.getElementById("vs-host-role").textContent = isMatchHost ? "You" : "Opponent";
+                    document.getElementById("vs-guest-role").textContent = isMatchHost ? "Opponent" : "You";
                     setPlayerBanner(true, data.hostName, data.hostEquipped);
                     getPlayerRank(data.hostMMR || 1000, 'host', 'mmr').then(r => {
                         document.getElementById('vs-host-title').innerText = `${getRankDetails(data.hostMMR || 1000).name} (#${r})`;
@@ -11012,6 +11251,16 @@
         
         window.handleInput = function(key) {
             if (isAnimating || document.querySelectorAll('.modal-overlay[style*="display: flex"]').length > 0) return;
+            if (isSprintMode && sprintLandingReady && !sprintAttempt) {
+                if (/^[A-Z]$/.test(key) && sprintLandingBuffer.length < 5) sprintLandingBuffer += key;
+                else if (key === "BACKSPACE" || key === "⌫") { sprintLandingBuffer = sprintLandingBuffer.slice(0,-1); sprintLandingSubmit = false; }
+                else if (key === "ENTER" && sprintLandingBuffer.length === 5) sprintLandingSubmit = true;
+                currentGuess = sprintLandingBuffer;
+                updateCurrentRowDisplay();
+                if (/^[A-Z]$/.test(key) || key === "ENTER") window.activateSprintLanding();
+                return;
+            }
+            if (isSprintMode && (!sprintAttempt || sprintAttempt.status === "finished")) return;
             if (isSuddenDeathMode && mySuddenDeathGuessSubmitted) return; // one guess only, locked in until the round resolves
 
             if (key === "ENTER" && currentGuess.length === 5) {
@@ -11031,6 +11280,134 @@
                 updateCurrentRowDisplay();
             }
         }
+
+
+        // Practice is a local simulation. It neither starts a match nor writes any stats.
+        // The computer earns plausible Wordcade points on its own clock; it is not live matchmaking.
+        (() => {
+            const el = id => document.getElementById(id);
+            const modal = el("clash-practice-modal");
+            let timer, advance, state;
+            const grades = ["absent","present","correct"];
+            const rows = ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
+            const buttons = new Map();
+            function grade(guess, answer) {
+                const rest = answer.split(""), result = Array(5).fill(0);
+                for (let i=0;i<5;i++) if (guess[i]===answer[i]) { result[i]=2; rest[i]=null; }
+                for (let i=0;i<5;i++) if (result[i]!==2) { const j=rest.indexOf(guess[i]); if(j!==-1){result[i]=1;rest[j]=null;} }
+                return result;
+            }
+            function word() {
+                const words = window.targetWords || [];
+                if (!words.length) return "";
+                return words[Math.floor(Math.random()*words.length)].toUpperCase();
+            }
+            function clearTimers() { clearInterval(timer); clearTimeout(advance); timer=null; advance=null; }
+            function resetWord() {
+                state.answer=word(); state.row=0; state.guess=""; state.locked=false;
+                el("practice-board").replaceChildren();
+                for(let i=0;i<5;i++){
+                    const r=document.createElement("div");r.className="row";
+                    for(let j=0;j<5;j++){const t=document.createElement("div");t.className="tile";r.append(t);}
+                    el("practice-board").append(r);
+                }
+                for(const b of buttons.values()) b.classList.remove(...grades);
+                el("practice-status").textContent="Word "+state.word+" · solve in five guesses";
+                el("practice-skip").disabled=state.skips<=0;
+            }
+            function updateScore() {
+                el("practice-you").textContent=state.you.toLocaleString();
+                el("practice-bot").textContent=state.bot.toLocaleString();
+                el("practice-fill").style.width=Math.max(0,Math.min(100,50+(state.you-state.bot)/20))+"%";
+                const seconds=Math.max(0,Math.ceil((state.end-Date.now())/1000));
+                el("practice-clock").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+                if(Math.abs(state.you-state.bot)>=1000 || seconds===0){
+                    state.finished=true;state.locked=true;clearTimers();
+                    el("practice-status").textContent=state.you>state.bot?"You won!":state.you<state.bot?"Computer won.":"Practice draw.";
+                    el("practice-skip").disabled=true;el("practice-restart").style.display="block";
+                    return true;
+                }
+                return false;
+            }
+            function next(message) {
+                state.locked=true;el("practice-skip").disabled=true;el("practice-status").textContent=message;
+                advance=setTimeout(()=>{if(state&&!state.finished){state.word++; resetWord();}},900);
+            }
+            function input(key) {
+                if(!state || state.locked || state.finished)return;
+                if(key==="BACKSPACE")state.guess=state.guess.slice(0,-1);
+                else if(/^[A-Z]$/.test(key)&&state.guess.length<5)state.guess+=key;
+                else if(key==="ENTER"&&state.guess.length===5){
+                    if(!validWordSet || !validWordSet.has(state.guess)){el("practice-status").textContent="Not in word list";return;}
+                    const result=grade(state.guess,state.answer);
+                    const tiles=el("practice-board").children[state.row].children;
+                    result.forEach((g,i)=>{
+                        tiles[i].classList.add(grades[g]);
+                        const b=buttons.get(state.guess[i]);
+                        if(b&&!grades.slice(g+1).some(c=>b.classList.contains(c))){b.classList.remove(...grades);b.classList.add(grades[g]);}
+                    });
+                    if(result.every(g=>g===2)){
+                        const earned=scorePoints[state.row];state.you+=earned;
+                        if(!updateScore())next("+"+earned+" points");
+                    }else if(state.row===4){
+                        state.you=Math.max(0,state.you-50);
+                        if(!updateScore())next("Word was "+state.answer+" · −50 points");
+                    }else{state.row++;state.guess="";el("practice-status").textContent="Word "+state.word+" · "+(5-state.row)+" guesses left";}
+                    return;
+                }
+                const tiles=el("practice-board").children[state.row].children;
+                for(let i=0;i<5;i++){tiles[i].textContent=state.guess[i]||"";tiles[i].classList.toggle("typed",!!state.guess[i]);}
+            }
+            function start() {
+                clearTimers();
+                const now=Date.now();
+                state={you:0,bot:0,word:1,skips:2,end:now+420000,nextBot:now+18000,finished:false};
+                resetWord();el("practice-restart").style.display="none";el("practice-skip").textContent="Skip (2)";
+                updateScore();
+                timer=setInterval(()=>{
+                    if(Date.now()>=state.nextBot && Date.now()<state.end){
+                        const outcomes=[250,150,150,50,50,10,-50];
+                        state.bot=Math.max(0,state.bot+outcomes[Math.floor(Math.random()*outcomes.length)]);
+                        state.nextBot=Date.now()+16000+Math.random()*17000;
+                    }
+                    updateScore();
+                },250);
+            }
+            for(const [i,letters] of rows.entries()){
+                const row=document.createElement("div"); row.className="key-row";
+                const keys=i===2?["ENTER",...letters,"BACKSPACE"]:[...letters];
+                for(const key of keys){
+                    const b=document.createElement("button");b.type="button";b.className=(key==="ENTER"||key==="BACKSPACE")?"key wide":"key";
+                    b.textContent=key==="BACKSPACE"?"⌫":key==="ENTER"?"↵":key;b.setAttribute("aria-label",key);
+                    b.addEventListener("click",()=>{input(key);b.blur();});buttons.set(key,b);row.append(b);
+                }
+                el("practice-keys").append(row);
+            }
+            // Capture only while practice is visible, so the live game never receives the same key.
+            document.addEventListener("keydown",e=>{
+                if(modal.style.display!=="flex"||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLInputElement)return;
+                const k=e.key.toUpperCase();
+                if(k==="ENTER"&&document.activeElement instanceof HTMLButtonElement)return;
+                if(k==="ESCAPE"){e.stopImmediatePropagation();close();return;}
+                if(k==="BACKSPACE"||k==="ENTER"||/^[A-Z]$/.test(k)){e.preventDefault();e.stopImmediatePropagation();input(k);}
+            },true);
+            function close(){
+                clearTimers();state=null;modal.style.display="none";
+                el("versus-lobby-modal").style.display="flex";listenToLobbyCount();
+            }
+            el("practice-exit").onclick=close; el("practice-restart").onclick=start;
+            el("practice-skip").onclick=()=>{
+                if(!state||state.locked||state.finished||!state.skips)return;
+                state.skips--;el("practice-skip").textContent="Skip ("+state.skips+")";next("Skipped · "+state.answer);
+            };
+            window.openClashPractice=()=>{
+                if(currentMatchId || !isVersusMode || !validWordSet || !window.targetWords?.length){
+                    alert("Practice is not available while a match or word list is loading.");return;
+                }
+                stopLobbyCount();el("versus-lobby-modal").style.display="none";modal.style.display="flex";
+                document.activeElement?.blur();start();
+            };
+        })();
 
         function updateCurrentRowDisplay() {
             for (let j = 0; j < 5; j++) {
