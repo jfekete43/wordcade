@@ -2,7 +2,7 @@
  * Consent, and the Google Analytics that depends on it.
  *
  * One file, loaded by every page, because sixty pages carry the analytics
- * block - seven static ones plus the generated Trifecta archive - and sixty
+ * block - the static pages - and sixty
  * copies of a banner is sixty chances for one of them to say something
  * different from the policy.
  *

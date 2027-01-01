@@ -166,7 +166,7 @@ ck(cardAt < gFeedAt, 'and the Trifecta board stays after both', `card@${cardAt} 
 // Only one of the two boards is ever up; both start hidden and are shown by
 // mode. If the Standard board ever shipped hidden by default the home screen
 // would just be missing it.
-ck(/<div id="gauntlet-feed-container" style="display:none;">/.test(html),
+ck(/<div id="gauntlet-feed-container" style="display:none;" hidden aria-hidden="true">/.test(html),
    "the Trifecta board starts hidden; Sprint is the front door now, and it brings its own board");
 ck(/<div id="daily-board-container">\s/.test(html),
    "today's Standard board is not hidden by default");

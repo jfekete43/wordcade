@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Endless 5-Letter Word Game — Free &amp; Unlimited | Lexathon</title>
     <meta name="description" content="A free word game that doesn't stop after one puzzle a day: a daily Sprint, a weekly Marathon, endless 5-letter runs and live 1v1 matches. No install, no account.">
     <!-- How a shared link looks when it unfurls. Every share path in the
-         game ends in a link to this site - the Stakes and Trifecta
+         game ends in a link to this site - the Stakes and Sprint
          results, and both invite links - so without these a share is a
          bare blue URL in Discord, iMessage, Slack or WhatsApp. One card
          serves every page; only the title and description differ.
@@ -74,7 +74,7 @@
       "@type": "VideoGame",
       "name": "Lexathon",
       "url": "https://lexathon.gg",
-      "description": "A free five-letter word game with endless solo runs, a daily three-word Trifecta and 1v1 races.",
+      "description": "A free five-letter word game with a daily Sprint, weekly twenty-word Marathon, endless Stakes runs and ranked 1v1 Clash.",
       "image": "https://lexathon.gg/og-card.png?v=09c3b401",
       "genre": ["Word game", "Puzzle"],
       "applicationCategory": "Game",
@@ -151,7 +151,7 @@
                of the four light values are the mode colour unchanged, because
                they already cleared it.
 
-               One token per VISIBLE mode. FFA and the Trifecta are hidden in
+               One token per VISIBLE mode. FFA and the retired mode are hidden in
                the MODES table, so nothing can ever set --wm-mode to theirs;
                unlike their table entries, which currentMode() and old share
                links still need, a wordmark colour for a mode nobody can be in
@@ -1929,6 +1929,109 @@
         #skip-word-btn { background: var(--c-panel); color: var(--c-ink-4); border: var(--bw) solid var(--c-line-2); height: 34px; padding: 0 var(--s-6); font-weight: var(--fw-bold); font-size: var(--fs-2); letter-spacing: var(--ls-label); text-transform: uppercase; border-radius: var(--r-2); cursor: pointer; transition: color .15s, border-color .15s; }
         #skip-word-btn:hover:not(:disabled) { color: var(--c-ink); border-color: var(--c-ink-6); }
         #skip-word-btn:disabled { color: var(--c-ink-6); border-color: var(--c-line-2); cursor: default; }
+
+        /* Visual refresh — tactile keycaps, stronger hierarchy and restrained
+           feedback. The verdict colors and the existing input timing stay put. */
+        #sprint-card {
+            position: relative; overflow: hidden;
+            border-top: 3px solid var(--c-sprint);
+            background: linear-gradient(130deg, color-mix(in srgb, var(--c-sprint) 7%, var(--c-panel)), var(--c-panel) 72%);
+        }
+        #sprint-card-title { font-size: var(--fs-6); color: var(--c-sprint);
+            text-transform: none; letter-spacing: var(--ls-num); }
+        #sprint-card-body { max-width: 35ch; }
+        #sprint-card-btn { box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); }
+        #board .tile { background-clip: padding-box; }
+        body:not(.theme-8bit):not(.theme-camo):not(.theme-crt) #board .tile:not(.correct):not(.present):not(.absent) {
+            background-color: var(--c-panel); box-shadow: inset 0 1px 2px rgba(0,0,0,.07);
+        }
+        /* The first ungraded row is the active row. No additional JS state or
+           layout changes, and a finished board has no ungraded rows. */
+        #board .row:not(:has(.correct,.present,.absent)) .tile:not(.typed) {
+            border-color: var(--c-ink-5);
+        }
+        #board .row:not(:has(.correct,.present,.absent)) ~ .row .tile:not(.typed):not(.correct):not(.present):not(.absent) {
+            border-color: var(--c-line-2);
+        }
+        body:not(.theme-8bit):not(.theme-camo):not(.theme-crt) #board .tile.typed:not(.correct):not(.present):not(.absent) {
+            background-color: var(--c-raised);
+            box-shadow: inset 0 -3px 0 var(--c-line);
+        }
+        #board .tile.correct, #board .tile.present, #board .tile.absent {
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.12);
+        }
+        #keyboard .key { box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.11); }
+        #keyboard .key:active { box-shadow: inset 0 1px 3px rgba(0,0,0,.2); }
+        #keyboard .key:focus-visible, .menu-mode-card:focus-visible, #sprint-card-btn:focus-visible {
+            outline: 2px solid var(--c-ink); outline-offset: 3px;
+        }
+        .row.solve-flash .tile { animation: solved-key .42s ease-out both; }
+        .row.solve-flash .tile:nth-child(2) { animation-delay: 40ms; }
+        .row.solve-flash .tile:nth-child(3) { animation-delay: 80ms; }
+        .row.solve-flash .tile:nth-child(4) { animation-delay: 120ms; }
+        .row.solve-flash .tile:nth-child(5) { animation-delay: 160ms; }
+        @keyframes solved-key { 0%,100% { filter: none; } 45% { filter: brightness(1.3); } }
+        #message.earned-points { color: var(--c-correct); animation: points-rise .38s ease-out both; }
+        @keyframes points-rise { from { transform: translateY(5px); opacity: .3; } to { transform: none; opacity: 1; } }
+        #board.invalid-guess { animation: invalid-word .22s ease-in-out; }
+        @keyframes invalid-word { 25%,75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+        body.reduce-motion .row.solve-flash .tile, body.reduce-motion #message.earned-points,
+        body.reduce-motion #board.invalid-guess { animation: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .row.solve-flash .tile, #message.earned-points, #board.invalid-guess { animation: none !important; }
+        }
+
+        #sprint-end-modal .modal-box { width: min(400px, 100%); min-width: 0; }
+        #sprint-end-title { margin-bottom: var(--s-5); font-size: clamp(22px, 6vw, 30px); }
+        #sprint-end-desc { margin-bottom: var(--s-6); }
+        .sprint-result-metrics {
+            display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--s-3);
+            padding: var(--s-5); background: var(--c-raised); border: var(--bw) solid var(--c-line);
+            border-radius: var(--r-3); line-height: var(--lh-tight);
+        }
+        .sprint-result-metrics div { min-width: 0; }
+        .sprint-result-metrics b { display: block; font-size: clamp(16px,5vw,24px);
+            color: var(--c-ink); letter-spacing: var(--ls-num); overflow-wrap: anywhere; }
+        .sprint-result-metrics div:first-child b { color: var(--c-sprint); }
+        .sprint-result-metrics small { color: var(--c-ink-4); font-weight: var(--fw-med); font-size: var(--fs-2); }
+        #sprint-done-panel { border-top: 3px solid var(--c-sprint); }
+        #sprint-done-panel .stat-head:first-of-type { margin-top: 0; }
+        .sprint-stat-row .stat-pill { padding: var(--s-3) var(--s-1);
+            border-radius: var(--r-2); background: var(--c-raised); }
+        .sprint-stat-row .stat-pill b { font-size: clamp(16px,5.5vw,var(--fs-6)); }
+
+        .daily-board-row { min-height: 36px; border-radius: var(--r-2); padding: 7px 8px; }
+        .daily-board-row.is-podium .daily-board-place {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 29px; border-radius: var(--r-1); padding: 2px 3px;
+            background: var(--kc-face); border: 1px solid var(--c-line-2); color: var(--c-ink);
+        }
+        .daily-board-row.place-1 .daily-board-place { border-color: var(--c-present); }
+        .daily-board-row.place-2 .daily-board-place { border-color: var(--c-ink-4); }
+        .daily-board-row.place-3 .daily-board-place { border-color: var(--c-clash); }
+        .daily-board-row.is-me { outline: 2px solid var(--c-sprint); outline-offset: -2px; }
+
+        #menu-modes .menu-mode-card {
+            color: var(--c-ink); background: var(--c-raised); border: 1px solid var(--c-line-2);
+            border-top: 3px solid var(--c-mode); padding: var(--s-5);
+            min-height: 72px; justify-content: center;
+        }
+        #menu-modes .menu-mode-card b { color: var(--c-ink); }
+        #menu-modes .menu-mode-card em { color: var(--c-ink-3); opacity: 1; }
+
+        #marathon-progress-text progress {
+            display: block; width: min(80px,100%); height: 5px; margin-top: 3px;
+            accent-color: var(--c-marathon); border: 0; border-radius: var(--r-pill); overflow: hidden;
+            background: var(--c-line-2);
+        }
+        #marathon-progress-text progress::-webkit-progress-bar { background: var(--c-line-2); }
+        #marathon-progress-text progress::-webkit-progress-value { background: var(--c-marathon); }
+        #marathon-progress-text progress::-moz-progress-bar { background: var(--c-marathon); }
+        @media (max-width: 319px) {
+            .daily-board-row { gap: 5px; padding: 5px; }
+            .sprint-result-metrics { padding: var(--s-3); gap: var(--s-2); }
+            #menu-modes .menu-mode-card { padding: var(--s-3); }
+        }
     </style>
     <!-- The browser chrome above the page. Without this the address bar
          stays paper-coloured over a dark page. The manifest's theme_color
@@ -2081,7 +2184,7 @@
         </div>
     </div>
     <div id="marathon-header" style="display:none;">
-        <div class="stat-pill" id="marathon-progress-text"><em>Word</em><b style="color:var(--c-marathon);"><span id="marathon-word-index">1</span>/<span id="marathon-word-count">20</span></b></div>
+        <div class="stat-pill" id="marathon-progress-text"><em>Word</em><b style="color:var(--c-marathon);"><span id="marathon-word-index">1</span>/<span id="marathon-word-count">20</span></b><progress id="marathon-progress-meter" max="20" value="0" aria-label="Words completed this week"></progress></div>
         <!-- Swapped in for the one above once the week is finished, when a
              word count would be describing a board that is no longer on
              screen. The label changes with it: it is the WEEK that is
@@ -2432,21 +2535,21 @@
          signed-in user, because the title, the countdown and the copy are all
          computed from the date. showStandardPanels() still hides it for the
          modes it does not belong to. -->
-    <div id="gauntlet-card" style="display:none;">
+    <div id="gauntlet-card" style="display:none;" hidden aria-hidden="true">
         <div id="gauntlet-card-head">
-            <span id="gauntlet-card-title">Trifecta</span>
+            <span id="gauntlet-card-title"></span>
             <span id="gauntlet-card-timer"></span>
         </div>
-        <div id="gauntlet-card-body">Three words, five guesses each. Everyone plays all three.</div>
-        <button id="gauntlet-card-btn" onclick="window.goToMode('gauntlet')">Play Today's Trifecta</button>
+        <div id="gauntlet-card-body"></div>
+        <button id="gauntlet-card-btn" onclick="window.goToMode('gauntlet')"></button>
     </div>
 
     <!-- Today's Trifecta board. Shown only in Trifecta mode, taking the slot
          today's Stakes board occupies above (the two are never both up). -->
-    <div id="gauntlet-feed-container" style="display:none;">
+    <div id="gauntlet-feed-container" style="display:none;" hidden aria-hidden="true">
         <div id="gauntlet-feed-head">
-            <div id="gauntlet-feed-title">Today's Trifecta Board</div>
-            <button id="gauntlet-archive-btn" onclick="window.openArchive('daily')">Past Trifectas</button>
+            <div id="gauntlet-feed-title"></div>
+            <button id="gauntlet-archive-btn" onclick="window.openArchive('daily')"></button>
         </div>
         <div id="gauntlet-feed-list"></div>
     </div>
@@ -2481,7 +2584,7 @@
                  wording is here for the day either comes back. -->
             <template id="closed-mode-blurbs">
             <li style="margin-bottom: 5px;"><strong style="color:var(--c-ffa);">FFA</strong> — the same race with three to six players at once.</li>
-            <li style="margin-bottom: 5px;"><strong style="color:var(--c-gauntlet);">Trifecta</strong> — three words, five guesses each. Everyone plays all three — the same three, once a day.</li>
+
             </template>
         </ul>
 
@@ -2668,14 +2771,14 @@
     <!-- PAST GAUNTLETS (ARCHIVE) MODAL -->
     <div id="archive-modal" class="modal-overlay">
         <div class="modal-box" style="border-color: var(--c-gauntlet);">
-            <h2 class="modal-title" id="archive-title">Past Trifectas</h2>
+            <h2 class="modal-title" id="archive-title">Past Sprints</h2>
 
             <!-- List of past days. -->
             <div id="archive-browse">
                 <div id="archive-blurb" style="font-size: var(--fs-2); color: var(--c-ink-3); margin-bottom: 10px;"></div>
                 <div id="archive-list"></div>
                 <button class="btn-quiet" id="archive-more" style="width:100%; margin-top: 4px;" onclick="window.showOlderArchive()">Show Older</button>
-                <a id="archive-index-link" href="/gauntlet/" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; font-size: var(--fs-2); text-decoration:none; font-weight:bold;"></a>
+                <a id="archive-index-link" href="/" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; font-size: var(--fs-2); text-decoration:none; font-weight:bold;"></a>
             </div>
 
             <!-- One past day's final board. -->
@@ -2687,7 +2790,7 @@
                      not: the day's words themselves, per-word difficulty, and
                      the full spread of results. It is also a flat file, so
                      reading it there costs no Firestore reads at all. -->
-                <a id="archive-full" href="/gauntlet/" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; font-size: var(--fs-2); color:var(--c-gauntlet); text-decoration:none; font-weight:bold;">See the words and full breakdown →</a>
+                <a id="archive-full" href="/" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; font-size: var(--fs-2); color:var(--c-gauntlet); text-decoration:none; font-weight:bold;">See the words and full breakdown →</a>
                 <button class="btn-quiet" style="width:100%; margin-top: 10px;" onclick="window.backToArchiveList()">Back to List</button>
             </div>
 
@@ -2700,7 +2803,7 @@
     <!-- DAILY PUZZLE END MODAL -->
     <div id="daily-end-modal" class="modal-overlay">
         <div class="modal-box" style="border-color: var(--c-gauntlet);">
-            <h2 class="modal-title" id="daily-end-title">Trifecta Complete!</h2>
+            <h2 class="modal-title" id="daily-end-title"></h2>
             <div class="modal-stats" id="daily-end-desc">Final Score: <span style="color:var(--c-endless); font-size: var(--fs-6);">0</span></div>
 
             <div id="daily-end-streak" style="display:none; font-size: var(--fs-3); color: var(--c-gauntlet); font-weight: bold; margin-bottom: 10px;"></div>
@@ -2942,7 +3045,7 @@
 
     <!-- HOW TO PLAY MODAL — the full reference, open anytime from the Menu -->
     <div id="howto-modal" class="modal-overlay">
-        <div class="modal-box" style="max-width: 440px; text-align: left; border-color: var(--c-gauntlet);">
+        <div class="modal-box" style="max-width: 440px; text-align: left; border-color: var(--c-sprint);">
             <h2 class="modal-title" style="text-align: center;">How To Play</h2>
 
             <div style="font-size: var(--fs-3); line-height: 1.6; color: var(--c-ink-2);">
@@ -2976,14 +3079,12 @@
                     <li>Leaving mid-match forfeits the match — your opponent wins automatically.</li>
                 </ul>
 
-                <h3 style="color: var(--c-gauntlet); text-transform: uppercase; margin-bottom: 6px;">🔥 Trifecta</h3>
+                <h3 style="color: var(--c-marathon); text-transform: uppercase; margin-bottom: 6px;">Marathon</h3>
                 <ul style="margin: 0 0 18px 0; padding-left: 18px;">
-                    <li>One shared puzzle per day — everyone gets the identical three words, one attempt each.</li>
-                    <li>Same 5-guess, 500/250/150/50/10 scoring as Stakes, and no Continues — but you play all three words whatever happens. Run out of guesses and the answer is revealed, you score nothing for that word, and the next one starts.</li>
-                    <li>No clock, and you don't have to finish in one sitting — stop whenever you like and pick up on the same word later the same day.</li>
-                    <li>Resets at midnight Eastern.</li>
-                    <li>Share your result, spoiler-free — a numbered box per word for the guesses it took, ❌ for one you missed, plus your score.</li>
-                    <li>Today's standings are on the Trifecta screen itself, ordered by score and then by words solved, and yesterday's stay in Past Trifectas. Your best single Trifecta ever sits on the Hall of Fame's Trifecta board.</li>
+                    <li>Twenty shared words each week; five guesses per word, at your own pace.</li>
+                    <li>Score 500/250/150/50/10 for a solve; a miss scores zero and the run continues.</li>
+                    <li>One attempt per week. Return whenever you like; progress is saved. New words arrive Monday Eastern time.</li>
+                    <li>This week's standings and Past Marathons are on the Marathon play screen.</li>
                 </ul>
 
                 <!-- Closed for now (MODES.hidden); parked, see the blurb above. -->
@@ -3103,7 +3204,7 @@
                 <button class="tab-btn" id="tab-prof-sprint" onclick="window.setProfileTab('sprint')">Sprint</button>
                 <button class="tab-btn active" id="tab-prof-standard" onclick="window.setProfileTab('standard')">Stakes</button>
                 <button class="tab-btn" id="tab-prof-marathon" onclick="window.setProfileTab('marathon')">Marathon</button>
-                <button class="tab-btn" id="tab-prof-gauntlet" onclick="window.setProfileTab('gauntlet')">Trifecta</button>
+                <button class="tab-btn" id="tab-prof-gauntlet" style="display:none;" hidden aria-hidden="true"></button>
                 <button class="tab-btn" id="tab-prof-clash" onclick="window.setProfileTab('clash')">Clash</button>
                 <button class="tab-btn" id="tab-prof-ffa" onclick="window.setProfileTab('ffa')">FFA</button>
             </div>
@@ -3166,13 +3267,13 @@
             </div>
 
             <!-- DAILY STATS -->
-            <div id="profile-gauntlet" class="modal-stats" style="text-align: left; display: none;">
+            <div id="profile-gauntlet" class="modal-stats" style="text-align: left; display: none;" hidden aria-hidden="true">
                 <!-- The rank sits beside the score it ranks. It used to head its
                      own column as "Global Rank", which said neither what it ranked
                      (your best ever, not today) nor against what - and pointed at a
                      board that did not exist until the Hall of Fame gained a Daily
                      tab. -->
-                <div style="text-align: center; margin-bottom: 4px;">Best Trifecta: <br><span id="stat-gauntlet-best" style="color: var(--c-gauntlet); font-size: var(--fs-6);">—</span> pts <span id="stat-gauntlet-rank" style="font-size: var(--fs-3); color: var(--c-ink-4);"></span></div>
+                <div style="text-align: center; margin-bottom: 4px;"><span id="stat-gauntlet-best" style="color: var(--c-gauntlet); font-size: var(--fs-6);">—</span> pts <span id="stat-gauntlet-rank" style="font-size: var(--fs-3); color: var(--c-ink-4);"></span></div>
                 <div id="stat-gauntlet-best-when" style="text-align: center; margin-bottom: 20px; font-size: var(--fs-2); color: var(--c-ink-4);">&nbsp;</div>
 
                 <div style="display: flex; justify-content: space-between; margin-bottom: var(--s-6); color: var(--c-ink-4); font-size: var(--fs-2); padding: 0 var(--s-3);">
@@ -3341,7 +3442,7 @@
                      after the board rather than the mode stays on screen for
                      a mode nobody can play. Closing the Trifecta is what
                      turned that from a naming wrinkle into a bug. -->
-                <button class="tab-btn" id="tab-gauntlet" onclick="window.setLbTime('gauntlet')">Trifecta</button>
+                <button class="tab-btn" id="tab-gauntlet" style="display:none;" hidden aria-hidden="true"></button>
                 <button class="tab-btn" id="tab-clash" onclick="window.setLbTime('clash')">Clash</button>
                 <button class="tab-btn" id="tab-ffa" onclick="window.setLbTime('ffa')">FFA</button>
             </div>
@@ -4378,7 +4479,7 @@
         //
         // `name` and `equipped` come off a user doc or a stored board — both
         // are player-supplied, so both go through escapeHtml/safeCosmetic.
-        function dailyBoardRow(place, name, equipped, scoreCell, note) {
+        function dailyBoardRow(place, name, equipped, scoreCell, note, isMine = false) {
             const eq = equipped || {};
             const bannerClass = safeCosmetic(eq.banner, "banner_default");
             const nameClass = safeCosmetic(eq.effect, "effect_none");
@@ -4390,7 +4491,9 @@
             const title = titleText(eq);
             if (title) sub.push(escapeHtml(title));
             if (note) sub.push(`<span style="font-weight:normal;">${escapeHtml(note)}</span>`);
-            return `<div class="daily-board-row ${bannerClass}">`
+            const podium = Number(place) >= 1 && Number(place) <= 3 ? " is-podium place-" + Number(place) : "";
+            const mine = isMine ? ' is-me' : '';
+            return `<div class="daily-board-row ${bannerClass}${podium}${mine}"${isMine ? ' aria-label="Your result"' : ''}>`
                 + `<span class="daily-board-place">#${place}</span>`
                 + `<span class="daily-board-col">`
                     + `<span class="daily-board-name ${nameClass}">${escapeHtml(name || "Player")}</span>`
@@ -4425,7 +4528,7 @@
          */
         function renderDailyBoardRows(rows, emptyText) {
             document.getElementById("daily-board-list").innerHTML =
-                rows.map((r, i) => dailyBoardRow(r.place || i + 1, r.name, r.equipped, boardScore(r.score), boardDate(r.ts))).join("")
+                rows.map((r, i) => dailyBoardRow(r.place || i + 1, r.name, r.equipped, boardScore(r.score), boardDate(r.ts), !!currentUser && r.uid === currentUser.uid)).join("")
                 || `<div style="color:var(--c-ink-4);">${escapeHtml(emptyText)}</div>`;
         }
 
@@ -5261,6 +5364,7 @@
         // original handlers each had to know about the other panel by name,
         // which does not survive a third tab.
         window.setProfileTab = function(name) {
+            if (name === "gauntlet") name = "sprint";
             for (const tab of ["sprint", "standard", "marathon", "clash", "ffa", "gauntlet"]) {
                 document.getElementById("profile-" + tab).style.display = tab === name ? "block" : "none";
                 document.getElementById("tab-prof-" + tab).classList.toggle("active", tab === name);
@@ -5508,6 +5612,7 @@
          * reward. Hiding those would take something away rather than tidy up.
          */
         function challengeAvailable(chal, p) {
+            if (chal.mode === "gauntlet") return challengeState(chal, "career", p).complete;
             const mode = chal.mode && MODES[chal.mode];
             if (!mode || !mode.hidden) return true;
             return challengeState(chal, "career", p).progress > 0;
@@ -5557,7 +5662,7 @@
                     let currentProgress = st.progress;
                     let isComplete = st.complete; let pct = Math.min((currentProgress / chal.req) * 100, 100);
                     let btnHtml = isComplete ? `<button class="action-btn btn-claim" onclick="window.claimChallenge('${chal.id}', '${type}')">CLAIM<br>${chal.reward.toLocaleString()}</button>` : `<button class="action-btn" style="border-color:var(--c-ink-6); color:var(--c-ink-6); cursor:default;">${chal.reward.toLocaleString()} pts</button>`;
-                    html += `<div class="grid-item"><div class="grid-item-info"><div class="grid-item-name">${chal.name}</div><div class="grid-item-desc">${chal.desc}</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${pct}%;"></div><div class="progress-text">${currentProgress} / ${chal.req}</div></div></div>${btnHtml}</div>`;
+                    html += `<div class="grid-item"><div class="grid-item-info"><div class="grid-item-name">${chal.mode === "gauntlet" ? "Legacy reward" : chal.name}</div><div class="grid-item-desc">${chal.mode === "gauntlet" ? "Earned before retirement." : chal.desc}</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${pct}%;"></div><div class="progress-text">${currentProgress} / ${chal.req}</div></div></div>${btnHtml}</div>`;
                 });
                 listDiv.innerHTML = html === "" ? `<div style="text-align: center; color: var(--c-endless); padding: 20px; font-weight: bold;">All ${type} challenges completed!</div>` : html;
             }
@@ -5747,7 +5852,7 @@
         const lbScoreText = (mode, score) => Number(score || 0).toLocaleString()
             + (mode === 'sprint' ? (Number(score) === 1 ? ' win' : ' wins') : '');
         window.showLeaderboard = function() { document.activeElement.blur(); document.getElementById('main-menu-modal').style.display = 'none'; document.getElementById("leaderboard-modal").style.display = "flex"; window.loadLeaderboardData(); }
-        window.setLbTime = function(time) { currentLbTime = time; document.querySelectorAll("#leaderboard-modal .tab-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("tab-" + time).classList.add("active"); window.loadLeaderboardData(); }
+        window.setLbTime = function(time) { if (time === "gauntlet") time = "sprint"; currentLbTime = time; document.querySelectorAll("#leaderboard-modal .tab-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("tab-" + time).classList.add("active"); window.loadLeaderboardData(); }
         
         // --- YOUR POSITION ---
         //
@@ -6230,7 +6335,7 @@
             endless:  { label: "STAKES",   cls: "mode-endless",  color: "var(--c-endless)",  blurb: "Bank it or keep going" },
             clash:    { label: "CLASH",    cls: "mode-clash",    color: "var(--c-clash)",    blurb: "Head to head, ranked" },
             ffa:      { label: "FFA",      cls: "mode-ffa",      color: "var(--c-ffa)",      blurb: "Everyone at once",     hidden: true },
-            gauntlet: { label: "TRIFECTA", cls: "mode-gauntlet", color: "var(--c-gauntlet)", blurb: "Three words, one shot", hidden: true },
+            gauntlet: { label: "RETIRED", cls: "mode-gauntlet", color: "var(--c-gauntlet)", blurb: "", hidden: true },
         };
         // Derived, not restated: the slot order and the table cannot drift.
         const MODE_ORDER = Object.keys(MODES);
@@ -6742,6 +6847,12 @@
             set("marathon-word-index", marathonAttempt.wordIndex + 1);
             set("marathon-word-count", marathonAttempt.wordCount);
             set("marathon-score", (marathonAttempt.score || 0).toLocaleString());
+            const meter = document.getElementById("marathon-progress-meter");
+            if (meter) {
+                meter.max = Math.max(1, Number(marathonAttempt.wordCount) || 20);
+                meter.value = marathonAttempt.status === "finished" ? meter.max
+                    : Math.min(meter.max, Math.max(0, Number(marathonAttempt.wordIndex) || 0));
+            }
         }
 
         function startMarathonRound() {
@@ -7002,7 +7113,14 @@
                     const v = d.data();
                     rows.push({ uid: d.id, name: v.username, score: v.marathonScore, words: v.marathonWords, equipped: v.equipped });
                 });
-                const merged = withMyMarathonRow(rows, week);
+                const localInRange = rows.length < 10 || rows.some((r) => currentUser && r.uid === currentUser.uid) ||
+                    (marathonAttempt && Number(marathonAttempt.score) > Number(rows[rows.length - 1].score));
+                const merged = (localInRange ? withMyMarathonRow(rows, week) : rows).slice(0, 10);
+                if (youEl && currentUser && marathonAttempt && marathonAttempt.week === week &&
+                    Number(marathonAttempt.wordIndex) > 0 && !merged.some((r) => r.uid === currentUser.uid)) {
+                    youEl.textContent = "Your score: " + boardScore(marathonAttempt.score) + " pts · "
+                        + Number(marathonAttempt.wordIndex) + " words completed";
+                }
                 list.innerHTML = merged.length
                     ? merged.map((r, i) => {
                         const words = Number(r.words) || 0;
@@ -7018,7 +7136,7 @@
                             // over fifteen are a different player, and the score
                             // alone conflates skill with how far through you are.
                             `<span style="color:var(--c-ink-4); margin-right: var(--s-5);">${words}w &middot; ${avg}/w</span>`
-                            + boardScore(r.score));
+                            + boardScore(r.score), "", !!currentUser && r.uid === currentUser.uid);
                     }).join("")
                     : `<div style="color:var(--c-ink-4);">Nobody has started this week yet. Be first.</div>`;
             } catch (e) {
@@ -7610,10 +7728,11 @@
             if (word) attempt.answer = word;
 
             const line = solved
-                ? (attempt.score || 0).toLocaleString() + " pts &middot; " + formatSprintTime(attempt.elapsedMs)
-                : "The word was " + escapeHtml(word || "\u2014");
-            document.getElementById("sprint-end-desc").innerHTML =
-                '<span style="color:var(--c-sprint); font-size: var(--fs-5);">' + line + "</span>";
+                ? '<div class="sprint-result-metrics"><div><b>' + (Number(attempt.score) || 0).toLocaleString()
+                    + '</b><small>Points</small></div><div><b>' + formatSprintTime(attempt.elapsedMs)
+                    + '</b><small>Time</small></div><div><b>' + used + '/5</b><small>Guesses</small></div></div>'
+                : '<span style="color:var(--c-sprint); font-size:var(--fs-5);">The word was ' + escapeHtml(word || "\u2014") + '</span>';
+            document.getElementById("sprint-end-desc").innerHTML = line;
 
             renderSprintStats(solved ? used : 0, "sprint-end");
             // The panel under the board carries the same thing, for after
@@ -7772,7 +7891,7 @@
                     orderBy("elapsedMs", "asc"),
                     limit(10)));
                 const rows = [];
-                snap.forEach((d) => { const v = d.data(); rows.push({ name: v.username, score: v.score, elapsedMs: v.elapsedMs, equipped: liveEquipped(v) }); });
+                snap.forEach((d) => { const v = d.data(); rows.push({ uid: v.uid, name: v.username, score: v.score, elapsedMs: v.elapsedMs, equipped: liveEquipped(v) }); });
                 list.innerHTML = rows.length
                     ? rows.map((r, i) => dailyBoardRow(i + 1, r.name, r.equipped,
                         // Time first, score last. Reading left to right the
@@ -7783,8 +7902,19 @@
                         (r.elapsedMs === null || r.elapsedMs === undefined
                             ? ""
                             : '<span style="color:var(--c-ink-4); margin-right: var(--s-5);">' + formatSprintTime(r.elapsedMs) + "</span>")
-                        + boardScore(r.score))).join("")
+                        + boardScore(r.score), "", !!currentUser && r.uid === currentUser.uid)).join("")
                     : '<div style="color:var(--c-ink-4);">Nobody has finished today\u2019s word yet. Be first.</div>';
+                const finished = sprintAttempt;
+                if (youEl && currentUser && finished && finished.status === "finished" &&
+                    !rows.some((r) => r.uid === currentUser.uid)) {
+                    youEl.textContent = "Your score: " + boardScore(finished.score) + " pts";
+                    try {
+                        const standing = await fetchArchiveStanding(ARCHIVES.sprint, finished.date, finished);
+                        if (isSprintMode && sprintAttempt === finished && standing.total > 0) {
+                            youEl.textContent = "Your position: #" + standing.place + " of " + standing.total + " · " + boardScore(finished.score) + " pts";
+                        }
+                    } catch (e) { console.error("Sprint position unavailable", e); }
+                }
             } catch (e) {
                 console.error("Sprint board failed", e);
                 list.innerHTML = '<div style="color:var(--c-ink-4);">Board unavailable right now.</div>';
@@ -8304,7 +8434,7 @@
         let archiveShown = ARCHIVE_PAGE;
         // Which archive is open. One screen serves both modes, so everything
         // below reads this rather than assuming the Trifecta.
-        let archiveKind = "daily";
+        let archiveKind = "sprint";
 
         function formatPuzzleDate(dateStr) {
             const [y, m, d] = dateStr.split("-").map(Number);
@@ -8370,8 +8500,8 @@
                 dateLabel: (d) => formatPuzzleDate(d),
                 callout: "gauntlet-callout",
                 yesterday: "Yesterday's Trifecta",
-                index: { href: "/gauntlet/", text: "Every past Trifecta, with the words →" },
-                full: { href: (d) => `/gauntlet/${d}/`, text: "See the words and full breakdown →" },
+                index: null,
+                full: null,
             },
             sprint: {
                 title: "Past Sprints",
@@ -8465,7 +8595,7 @@
             if (v === null || v === undefined || v === "") return null;
             return Number.isFinite(Number(v)) ? Number(v) : null;
         }
-        function archiveCfg() { return ARCHIVES[archiveKind] || ARCHIVES.daily; }
+        function archiveCfg() { return ARCHIVES[archiveKind] || ARCHIVES.sprint; }
 
         /*
          * A finished Marathon week's standings.
@@ -8547,7 +8677,7 @@
         }
 
         window.openArchive = function(kind) {
-            archiveKind = ARCHIVES[kind] ? kind : "daily";
+            archiveKind = kind === "marathon" ? "marathon" : "sprint";
             archiveShown = ARCHIVE_PAGE;
             window.backToArchiveList();
             renderArchiveList();
@@ -8722,6 +8852,7 @@
         }
 
         window.openDailyGauntlet = async function() {
+            if (MODES.gauntlet.hidden) return;
             document.getElementById('main-menu-modal').style.display = 'none';
             if (!currentUser) return;
             // startDailyGauntlet refuses guests outright. Catching it here means
@@ -10795,6 +10926,9 @@
                         tile.style.transform = "rotateX(90deg)";
                         setTimeout(() => {
                             tile.classList.add(tileColors[i]); tile.style.transform = "rotateX(0deg)";
+                            if (i === 4 && tileColors.every((color) => color === "correct")) {
+                                tile.parentElement?.classList.add("solve-flash");
+                            }
                             let keyBtn = document.querySelector(`.key[data-key="${guessArr[i]}"]`);
                             if (keyBtn) {
                                 if (tileColors[i] === "correct") { keyBtn.classList.remove("present", "absent"); keyBtn.classList.add("correct"); }
@@ -10881,7 +11015,11 @@
             if (isSuddenDeathMode && mySuddenDeathGuessSubmitted) return; // one guess only, locked in until the round resolves
 
             if (key === "ENTER" && currentGuess.length === 5) {
-                if (validWordSet && !validWordSet.has(currentGuess)) { SFX.invalid(); showMessage("Not in word list"); return; }
+                if (validWordSet && !validWordSet.has(currentGuess)) { SFX.invalid(); showMessage("Not in word list");
+                    boardDisplay.classList.remove("invalid-guess");
+                    void boardDisplay.offsetWidth;
+                    boardDisplay.classList.add("invalid-guess");
+                    return; }
                 if (isSprintMode) { submitSprintGuess(); } else if (isMarathonMode) { submitMarathonGuess(); } else if (isDailyMode) { submitDailyGuess(); } else if (isSuddenDeathMode) { submitSuddenDeathGuess(); } else { checkGuess(); }
             } else if (key === "BACKSPACE" || key === "⌫") {
                 SFX.del();
@@ -11094,7 +11232,14 @@
             }
         }
 
-        function showMessage(msg) { messageDisplay.innerText = msg; setTimeout(() => { messageDisplay.innerText = ""; }, 2000); }
+        function showMessage(msg) {
+            messageDisplay.innerText = msg;
+            messageDisplay.classList.toggle("earned-points", /^\+[\d,]+ POINTS!?$/.test(msg));
+            setTimeout(() => { if (messageDisplay.innerText === msg) {
+                messageDisplay.innerText = "";
+                messageDisplay.classList.remove("earned-points");
+            } }, 2000);
+        }
 
         setTimeout(() => {
             if (loadLocalState()) {

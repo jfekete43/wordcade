@@ -296,26 +296,10 @@ ok('no page still says a missed word ends the Trifecta run',
   }
 }
 
-ok('the rules page says you play every word',
-   new RegExp(`play all ${GWORD}|plays all ${GWORD}|all ${GWORD} words whatever happens`, 'i')
-     .test(text['how-to-play.html']), GWORD);
-// One sentence, written out six times: once in the card's markup, three times
-// as string literals in the card's branches, once in the Trifecta's intro card
-// and once in the homepage blurb. Three of them carry a tail after an em-dash
-// ("free account required", and the two that add "the same ten, once a day"),
-// so the comparison is of the shared opening — the part that has to agree.
-const cardLines = [...pages['index.html'].matchAll(// "five guesses each" is what makes this the CARD sentence rather than
-// any sentence that happens to count the words: the in-app rules say
-// "the identical three words, one attempt each", which is a different
-// claim and has no "all three" to line up on.
-  new RegExp(`${GWORD} words, five guesses each[^"<]{0,120}`, 'gi'))]
-  .map((m) => m[0].split('\\u2014')[0].split('\u2014')[0])
-  .map((x) => x.toLowerCase())
-  .map((x) => x.slice(0, x.indexOf(`all ${GWORD}`) + `all ${GWORD}`.length))
-  .map((x) => x.replace(/[.\s]+$/, '').trim());
-ok('the Trifecta sentence is written in all six places', cardLines.length === 6, JSON.stringify(cardLines));
-ok('and says the same thing in every one of them',
-   cardLines.length > 0 && new Set(cardLines).size === 1, JSON.stringify(cardLines));
+// A permanently retired mode should not be documented on current public pages.
+for (const name of ['how-to-play.html', 'faq.html', 'strategy.html', '404.html', 'about.html']) {
+  ok(name + ' does not advertise the retired mode', !/\btrifectas?\b/i.test(text[name]));
+}
 
 // ---- 4c. each board's tiebreak, documented because players can see it ----
 // Read out of ARCHIVES, which is where both daily boards declare their
@@ -341,9 +325,6 @@ ok('the live Trifecta board orders the same way its archive does',
    /orderBy\("score", "desc"\), orderBy\("wordsGuessed", "desc"\)/.test(pages['index.html']));
 ok('the live Sprint board does too',
    /orderBy\("score", "desc"\),\s*orderBy\("elapsedMs", "asc"\)/.test(pages['index.html']));
-ok('the rules page says what the Trifecta tiebreak is, since the board shows it',
-   /solved more words|who solved more|then by words solved/i.test(text['how-to-play.html']),
-   'how-to-play.html');
 ok('and what the Sprint one is',
    /faster solve wins|the faster solve takes it|clock only ever separates/i.test(text['how-to-play.html']),
    'how-to-play.html');
@@ -593,19 +574,7 @@ ok('no preset phrase is longer than the free-text limit',
     const inlineStray = (inline.replace(ALLOWED, '').match(/#[0-9a-fA-F]{3,6}\b/g) || []);
     ok('and so does the markup it writes', inlineStray.length === 0, inlineStray.join(' '));
   }
-  // What actually SHIPPED, not just what the renderer would write next time.
-  {
-    const dirs = fs.readdirSync(REPO('gauntlet'), { withFileTypes: true })
-      .filter((d) => d.isDirectory()).map((d) => `gauntlet/${d.name}/index.html`);
-    const built = ['gauntlet/index.html', ...dirs].filter((f) => fs.existsSync(REPO(f)));
-    ok(`found the generated archive pages (${built.length})`, built.length > 5);
-    const stale = built.filter((f) => {
-      const src = fs.readFileSync(REPO(f), 'utf8').replace(/\r\n/g, '\n');
-      return !src.includes('--c-page:') || /#121213|#b967ff|#00ffff/.test(src);
-    });
-    ok('every generated archive page is on the current palette', stale.length === 0,
-       stale.slice(0, 3).join(' '));
-  }
+  ok('the retired public archive is removed', !fs.existsSync(REPO('gauntlet')));
   for (const p of PAGES.slice(1)) {
     const src = fs.readFileSync(REPO(p), 'utf8').replace(/\r\n/g, '\n');
     const style = src.slice(src.indexOf('<style>'), src.indexOf('</style>'));

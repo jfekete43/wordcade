@@ -99,12 +99,7 @@ ck(!/place === 1/.test(build), 'the builder does not re-decide who won', 'place 
 
 // A uid on a standings row is for the counters only. These pages are public.
 ck(/uid: r\.uid \|\| null/.test(render), 'standings carry a uid for the counters');
-for (const f of ['gauntlet/index.html'].concat(
-       fs.readdirSync(REPO('gauntlet')).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
-         .slice(0, 5).map((d) => `gauntlet/${d}/index.html`))) {
-  const page = fs.readFileSync(REPO(f), 'utf8');
-  ck(!/"uid"|data-uid|\buid=/.test(page), `${f} publishes no uid`);
-}
+ck(!fs.existsSync(REPO('gauntlet')), 'historical award data stays private because the old public archive is removed');
 
 // ---- idempotence -------------------------------------------------------
 const award = build.slice(build.indexOf('async function awardDay'));
@@ -137,6 +132,18 @@ ck(!/Top 10 Finish/.test(html), 'and no longer shows the one-off "Top 10 Finish"
 // The challenge flag is a different question and must survive the change.
 ck(/achievedTop10Daily/.test(fs.readFileSync(REPO('functions/index.js'), 'utf8')),
    'the one-time career challenge still has its own flag');
+
+// Retirement is enforced on the server as well as hidden in the UI.
+const functions = fs.readFileSync(REPO('functions/index.js'), 'utf8');
+ck(/const TRIFECTA_OPEN = false;/.test(functions), 'the retired-mode server gate is closed');
+for (const callable of ['startDailyGauntlet', 'guessDailyWord']) {
+  const firstStatement = functions.slice(functions.indexOf('exports.' + callable + ' ='));
+  ck(/^[^\n]*\n  if \(!TRIFECTA_OPEN\) throw new HttpsError\("failed-precondition"/.test(firstStatement),
+     callable + ' rejects older clients before authentication or database work');
+}
+const playerMarkup = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/gi, '');
+ck(!/\btrifectas?\b/i.test(playerMarkup), 'the name is absent from player-facing markup');
+ck(!fs.existsSync(REPO('gauntlet/index.html')), 'no retired-mode public archive is present');
 
 for (const [ok, name, detail] of t) console.log(ok ? 'PASS ' : 'FAIL ', name, ok ? '' : ' -> ' + detail);
 const bad = t.filter(([ok]) => !ok).length;

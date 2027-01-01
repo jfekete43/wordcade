@@ -1,20 +1,5 @@
-# Daily Firestore housekeeping. Two independent things on one schedule:
-#
-#   1. Builds the static Gauntlet archive under /gauntlet/ and commits whatever
-#      changed, which GitHub Pages then serves.
-#   2. Deletes match documents that are finished with. Nothing ever cleaned
-#      these up, so every match that was played stayed in Firestore for good
-#      with its chat inside it, in a collection any signed-in account can read.
-#
-# The cleanup runs even when the archive build fails: they share nothing but a
-# service-account key, and an archive that cannot build is no reason to let
-# match records accumulate for another day.
-#
-# 07:30 UTC is 02:30 or 03:30 Eastern depending on the season — comfortably
-# after the midnight ET rollover either way, so the day it publishes is
-# always finished. The generator refuses to publish an unfinished day
-# regardless (see isPublishable), so a mistimed run produces nothing rather
-# than leaking today's answers.
+# Daily Firestore housekeeping: publish word statistics, settle current board
+# wins and clean up completed match documents. The retired daily archive is no longer published.
 name: Daily maintenance
 
 on:
@@ -23,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       all:
-        description: "Rebuild every past day, and backfill 60 days / 20 weeks of board wins"
+        description: "Backfill 60 days / 20 weeks of board wins"
         type: boolean
         default: false
       cleanup_dry_run:
@@ -59,35 +44,6 @@ jobs:
         run: |
           if [ -z "$KEY" ]; then echo "FIREBASE_SERVICE_ACCOUNT secret is not set"; exit 1; fi
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
-
-      # The Trifecta is closed (MODES.gauntlet.hidden in index.html), so
-      # there are no new days to publish and this builds nothing. Skipped
-      # rather than deleted, and skipped HERE rather than by turning the
-      # workflow off, because the match cleanup below is a different job on
-      # the same schedule and still has to run every night.
-      #
-      # The pages already under /gauntlet/ stay exactly where they are: they
-      # are real URLs in sitemap.xml that people and crawlers have, and a
-      # closed mode is no reason to start 404ing a day that was played.
-      # Reopening the mode is deleting the `if` on the next line.
-      - name: Build
-        if: ${{ false }}
-        env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: node tools/build-gauntlet-archive.mjs ${{ inputs.all && '--all' || '' }}
-
-      - name: Commit if anything changed
-        if: ${{ false }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gauntlet sitemap.xml
-          if git diff --cached --quiet; then
-            echo "archive already up to date"
-            exit 0
-          fi
-          git commit -m "Publish Gauntlet archive through $(date -u -d 'yesterday' +%Y-%m-%d)"
-          git push
 
       # The word library page: every answer word and what it cost the people
       # who met it, rebuilt from wordStats/aggregate. Committed to the repo

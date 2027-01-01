@@ -634,7 +634,7 @@ const boardSrc = html.slice(html.indexOf('async function loadMarathonBoard()'),
     // eslint-disable-next-line no-new-func
     new Function('document', 'marathonAttempt', `${src}\nrenderMarathonHeaderValues();`)(
       { getElementById: (id) => (els[id] = els[id] || { innerText: 'UNSET' }) }, attempt);
-    return Object.fromEntries(Object.entries(els).map(([k, v]) => [k, v.innerText]));
+    return Object.fromEntries(Object.entries(els).map(([k, v]) => [k, k === "marathon-progress-meter" ? {value: v.value, max: v.max} : v.innerText]));
   };
 
   eq('a cleared week reports what it scored, not a zero',
@@ -650,6 +650,11 @@ const boardSrc = html.slice(html.indexOf('async function loadMarathonBoard()'),
     ck(threw === null, 'no attempt in memory does not throw', String(threw));
     eq('...and writes nothing', wrote, 0);
   }
+
+  eq('the progress meter counts finished words, not the current word',
+     JSON.stringify(run({ wordIndex: 8, wordCount: 20, score: 420 })['marathon-progress-meter']), JSON.stringify({value: 8, max: 20}));
+  eq('the progress meter is full after the final word',
+     JSON.stringify(run({ wordIndex: 19, wordCount: 20, status: 'finished', score: 1310 })['marathon-progress-meter']), JSON.stringify({value: 20, max: 20}));
 
   // The branch that does not start a round still has a header to fill.
   const opened = html.slice(html.indexOf('if (marathonAttempt.status === "finished") {'),

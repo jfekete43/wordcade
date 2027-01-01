@@ -3403,6 +3403,7 @@ function publicAttemptState(attempt) {
 }
 
 exports.startDailyGauntlet = onCall(readableFailures("Starting today's Puzzle", async (request) => {
+  if (!TRIFECTA_OPEN) throw new HttpsError("failed-precondition", "This game mode is retired.");
   const uid = GAUNTLET_REQUIRES_ACCOUNT ? requireNonGuest(request) : requireAuth(request);
   const today = getTodayDateStr();
   const ref = dailyAttemptRef(uid, today);
@@ -3437,6 +3438,7 @@ exports.startDailyGauntlet = onCall(readableFailures("Starting today's Puzzle", 
 }));
 
 exports.guessDailyWord = onCall(readableFailures("Submitting that Daily Puzzle guess", async (request) => {
+  if (!TRIFECTA_OPEN) throw new HttpsError("failed-precondition", "This game mode is retired.");
   const uid = requireAuth(request);
   const raw = (request.data && request.data.guess) || "";
   const guess = String(raw).toUpperCase().trim();
